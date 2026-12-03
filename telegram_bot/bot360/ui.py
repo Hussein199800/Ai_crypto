@@ -9,6 +9,9 @@ from .decision import fmt
 from .providers import PROVIDERS, has_key
 
 MAIN_MENU = [
+    [Button.text("🌐 تحليل السوق", resize=True), Button.text("🪙 تحليل عملة")],
+    [Button.text("💧 السيولة"), Button.text("✦ أفضل الفرص")],
+    [Button.text("⇄ قارن التقارير"), Button.text("✓ الفلترة الشرعية")],
     [Button.text("📊 تحليل", resize=True), Button.text("⭐ المراقبة")],
     [Button.text("🔔 التنبيهات"), Button.text("💼 صفقاتي")],
     [Button.text("⏰ التذكيرات والجدولة"), Button.text("📜 السجل")],
@@ -17,6 +20,13 @@ MAIN_MENU = [
 ]
 
 HELP = """📖 الأوامر
+
+محرك الموقع
+• حلل السوق أو /market — تقرير جديد ونص وملف PDF في أرشيف الموقع
+• /coin BTC أو «حلل عملة bitcoin» — تحليل عملة من المحرك
+• /liquidity و /opportunities — السيولة وأفضل الفرص
+• /compare — يقارن أحدث تقريرين للسوق بالفلترة نفسها، أو استخدم معرّفين من الأرشيف
+• /sharia — تبديل الفلترة الشرعية
 
 📊 التحليل
 • ETH: تحليل كامل

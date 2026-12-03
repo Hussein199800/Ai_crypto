@@ -35,6 +35,7 @@ const staticConfig: NextConfig = {
 const nextConfig: NextConfig = isStatic ? staticConfig : {
   reactStrictMode: true,
   poweredByHeader: false,
+  serverExternalPackages: ["playwright-core", "@fontsource/ibm-plex-sans-arabic"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "assets.coingecko.com" },
