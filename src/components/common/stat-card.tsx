@@ -54,7 +54,7 @@ export function StatCard({ label, value, change, changeUnit, changeLabel, hint, 
     </Card>
   );
   return href ? (
-    <Link href={href} className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${label}: ${value} — عرض التفاصيل`}>
+    <Link href={href} prefetch={false} className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${label}: ${value} — عرض التفاصيل`}>
       {body}
     </Link>
   ) : (

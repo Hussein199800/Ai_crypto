@@ -64,7 +64,7 @@ export function WatchlistView() {
         <div className="flex gap-2 rounded-lg border border-info/40 bg-info/10 p-3 text-sm">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden />
           {STATIC_MODE ? (
-            <span>تُحفظ المفضلة في هذا المتصفح فقط (النسخة الثابتة لا تدعم الحسابات) وقد تُفقد عند مسح بيانات المتصفح.</span>
+            <span>تُحفظ المفضلة في هذا المتصفح وقد تُفقد عند مسح بياناته.</span>
           ) : (
             <span>
               أنت غير مسجل: تُحفظ المفضلة في هذا المتصفح فقط وقد تُفقد عند مسح بيانات المتصفح.{" "}
@@ -77,7 +77,7 @@ export function WatchlistView() {
         </div>
       )}
       <Card className="flex flex-wrap items-end gap-2 p-3">
-        <div className="min-w-[14rem] flex-1">
+        <div className="min-w-[10rem] flex-1">
           <Select aria-label="اختر أصلًا" value={toAdd} onChange={(e) => setToAdd(e.target.value)}>
             {ASSETS.map((a) => (
               <option key={a.symbol} value={a.symbol} disabled={wl.has(a.symbol)}>

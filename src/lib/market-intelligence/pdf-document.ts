@@ -10,6 +10,7 @@ type Cite = (src: Evidence) => string;
 
 export function pdfStyle(fonts: string) {
   return `${fonts}
+    @page{size:A4;margin:13mm 12mm 15mm}
     :root{color:#172235;--accent:#125853;--secondary:#506070;--line:#dce7e6;--surface:#eef6f5}
     *{box-sizing:border-box}
     body{margin:0;font:11.5pt/1.5 PlexArabic,PlexLatin,Arial,sans-serif;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}

@@ -12,7 +12,7 @@ import { reportPath } from "@/lib/routes";
 export function MoversList({ title, icon, items, loading, tone }: { title: string; icon: LucideIcon; items?: RankedAsset[]; loading: boolean; tone: "positive" | "negative" }) {
   return (
     <section>
-      <SectionTitle title={title} icon={icon} subtitle="ترتيب حسب القوة السعرية النسبية (7 أيام، 24 ساعة، 30 يومًا) — وليس درجة تحليل." />
+      <SectionTitle title={title} icon={icon} subtitle="بحسب متوسط التغيّرات السعرية المرجّح خلال 24 ساعة و7 أيام و30 يومًا." />
       <Card className="divide-y">
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => (
@@ -21,10 +21,10 @@ export function MoversList({ title, icon, items, loading, tone }: { title: strin
             </div>
           ))
         ) : !items || items.length === 0 ? (
-          <EmptyState title="لا توجد بيانات" description="تعذر جلب أسعار العملات حاليًا." className="m-3 border-0" />
+          <EmptyState title={tone === "positive" ? "لا توجد قراءات إيجابية" : "لا توجد قراءات سلبية"} description="بحسب الأسعار المتاحة حاليًا." className="m-3 border-0" />
         ) : (
           items.map((r) => (
-            <Link key={r.overview.symbol} href={reportPath(r.overview.symbol)} className="flex items-center gap-3 p-3 transition-colors hover:bg-accent/40">
+            <Link key={r.overview.symbol} href={reportPath(r.overview.symbol)} prefetch={false} className="flex items-center gap-3 p-3 transition-colors hover:bg-accent/40">
               <div className={`grid h-9 w-9 place-items-center rounded-full border text-xs font-bold ${tone === "positive" ? "border-positive/40 text-positive" : "border-negative/40 text-negative"}`}>
                 {r.overview.symbol.slice(0, 4)}
               </div>

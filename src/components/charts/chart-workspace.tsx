@@ -18,7 +18,7 @@ import {
   type SeriesType,
   type UTCTimestamp,
 } from "lightweight-charts";
-import { CandlestickChart, Crosshair, Info, LineChart, Minus, Plus, RotateCcw, Ruler, Trash2, AreaChart as AreaIcon } from "lucide-react";
+import { CandlestickChart, Crosshair, LineChart, Minus, Plus, RotateCcw, Ruler, Trash2, AreaChart as AreaIcon } from "lucide-react";
 import { ASSETS, CHART_SYMBOLS, getAssetConfig } from "@/config/assets";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -65,7 +65,7 @@ function lineData(times: number[], values: (number | null)[]) {
   return out;
 }
 
-export function ChartWorkspace({ tradingViewConfigured }: { tradingViewConfigured: boolean }) {
+export function ChartWorkspace() {
   const params = useSearchParams();
   const initial = getAssetConfig(params.get("symbol") ?? "BTC")?.symbol ?? "BTC";
   const [symbol, setSymbol] = useState(initial);
@@ -251,13 +251,6 @@ export function ChartWorkspace({ tradingViewConfigured }: { tradingViewConfigure
         <p className="text-sm text-muted-foreground">رسم سعري تفاعلي مع المؤشرات، المقارنة بين الأصول، وأدوات الرسم.</p>
       </div>
 
-      {!tradingViewConfigured && (
-        <div className="flex gap-2 rounded-lg border border-info/40 bg-info/10 p-3 text-sm">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden />
-          <span>تكامل TradingView غير مُعدّ (لا يوجد مفتاح في ملف البيئة) — تُعرض رسوم محلية مبنية من بيانات مزودي البيانات المعتمدين. لا نستخدم أي استخراج غير مصرح به لبيانات TradingView.</span>
-        </div>
-      )}
-
       <Card className="grid gap-3 p-3 lg:grid-cols-[1fr_auto]">
         <div className="flex flex-wrap items-center gap-2">
           <Select aria-label="الأصل" value={symbol} onChange={(e) => setSymbol(e.target.value)} className="w-44">
@@ -267,14 +260,14 @@ export function ChartWorkspace({ tradingViewConfigured }: { tradingViewConfigure
               </option>
             ))}
           </Select>
-          <div className="flex rounded-md border p-0.5" role="group" aria-label="الإطار الزمني">
+          <div className="flex max-w-full flex-wrap rounded-md border p-0.5" role="group" aria-label="الإطار الزمني">
             {TIMEFRAMES.map((tf) => (
               <button
                 key={tf}
                 type="button"
                 onClick={() => setTimeframe(tf)}
                 aria-pressed={timeframe === tf}
-                className={cn("rounded px-2.5 py-1 text-xs", timeframe === tf ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}
+                className={cn("min-h-10 rounded px-2.5 text-xs", timeframe === tf ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}
               >
                 {TIMEFRAME_LABELS[tf]}
               </button>
@@ -294,7 +287,7 @@ export function ChartWorkspace({ tradingViewConfigured }: { tradingViewConfigure
                 onClick={() => setKind(k)}
                 disabled={comparing}
                 aria-pressed={kind === k}
-                className={cn("inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs disabled:opacity-40", kind === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent")}
+                className={cn("inline-flex min-h-10 items-center gap-1 rounded px-2.5 text-xs disabled:opacity-40", kind === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent")}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden />
                 {label}

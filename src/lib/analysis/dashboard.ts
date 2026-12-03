@@ -12,7 +12,7 @@ export interface ScoreSummary {
 
 export interface RankedAsset {
   overview: AssetOverview;
-  strength: number | null;
+  strength: number;
   score: ScoreSummary | null;
 }
 
@@ -24,6 +24,7 @@ export interface DashboardData {
   strongest: RankedAsset[];
   weakest: RankedAsset[];
   alerts: MarketAlertItem[];
+  hasAlertReadings: boolean;
   meta: DataMeta;
 }
 
@@ -42,23 +43,26 @@ export async function buildDashboardData(provider: MarketDataProvider, scoresFor
   ]);
   const list = overviews ?? [];
   const scores = await scoresFor(list.map((o) => o.symbol)).catch(() => ({}) as Record<string, ScoreSummary>);
-  const ranked: RankedAsset[] = list
-    .map((o) => ({ overview: o, strength: relativeStrength(o), score: scores[o.symbol] ?? null }))
-    .filter((r) => r.strength !== null)
-    .sort((a, b) => b.strength! - a.strength!);
-  const stale = Boolean(global?.meta.isStale || list.some((o) => o.meta.isStale));
-  const isMock = Boolean(global?.meta.isMock || list.some((o) => o.meta.isMock));
+  const ranked = list.flatMap((overview): RankedAsset[] => {
+    const strength = relativeStrength(overview);
+    return strength == null ? [] : [{ overview, strength, score: scores[overview.symbol] ?? null }];
+  }).sort((a, b) => b.strength - a.strength);
+  const feeds = [global, dominance, fearGreed, btcDaily, ...list];
+  const stale = feeds.some((feed) => feed?.meta.isStale);
+  const isMock = feeds.some((feed) => feed?.meta.isMock);
   return {
     global,
     dominance,
     fearGreed,
     state: computeMarketState(global, dominance, fearGreed, btcDaily?.candles ?? null),
-    strongest: ranked.slice(0, 5),
-    weakest: ranked.slice(-5).reverse(),
+    strongest: ranked.filter((r) => r.strength > 0).slice(0, 5),
+    weakest: ranked.filter((r) => r.strength < 0).slice(-5).reverse(),
     alerts: computeMarketAlerts(list, dominance, fearGreed, stale),
+    hasAlertReadings: fearGreed != null || dominance?.btcDominanceChange24h != null ||
+      dominance?.usdtDominanceChange24h != null || list.some((overview) => overview.change24h != null),
     meta: {
       source: global?.meta.source ?? "غير متاح",
-      fetchedAt: new Date().toISOString(),
+      fetchedAt: global?.meta.fetchedAt ?? new Date().toISOString(),
       dataTime: global?.meta.dataTime,
       isStale: stale,
       isMock,

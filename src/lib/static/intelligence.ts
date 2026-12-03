@@ -1,10 +1,8 @@
 import { z } from "zod";
-import type { MarketDataProvider } from "@/types/market";
 import { HttpError } from "@/lib/errors";
-import { compareReports } from "@/lib/market-intelligence/compare";
-import { analyseMarket } from "@/lib/market-intelligence/engine";
 import { REPORT_KINDS, type ArchiveItem, type MarketReport } from "@/lib/market-intelligence/types";
 import { rateLimit } from "@/lib/security/rate-limit";
+import { getBrowserProvider } from "./provider";
 
 const key = "cryptoscope:intelligence:v1";
 const input = z.object({
@@ -46,7 +44,7 @@ function archived(id: string | null, archive: Saved[]) {
 
 const ongoing = new Map<string, Promise<Saved>>();
 
-export async function localIntelligence(method: string, url: URL, body: unknown, provider: MarketDataProvider) {
+export async function localIntelligence(method: string, url: URL, body: unknown) {
   const parts = url.pathname.split("/").filter(Boolean);
   const archive = readArchive();
   if (method === "POST" && parts.length === 2) {
@@ -63,7 +61,9 @@ export async function localIntelligence(method: string, url: URL, body: unknown,
     if (pending) return pending;
     if (ongoing.size) throw new HttpError(429, "هناك تحليل يعمل في المتصفح.");
     if (!rateLimit("browser:intelligence", 3, 60_000).ok) throw new HttpError(429, "انتظر دقيقة قبل إعادة التحليل.");
-    const task = analyseMarket(provider, { kind: request.kind, query: request.query, shariaOnly: false }, { browser: true })
+    const task = Promise.all([import("@/lib/market-intelligence/engine"), getBrowserProvider()])
+      .then(([{ analyseMarket }, provider]) =>
+        analyseMarket(provider, { kind: request.kind, query: request.query, shariaOnly: false }, { browser: true }))
       .then((report) => {
         const info: ArchiveItem = { id, createdAt: report.createdAt, kind: report.kind, query: report.query, shariaOnly: false, verdict: report.verdict, origin: "browser" };
         const result = { info, report };
@@ -74,6 +74,7 @@ export async function localIntelligence(method: string, url: URL, body: unknown,
     return task;
   }
   if (method === "GET" && parts[2] === "compare") {
+    const { compareReports } = await import("@/lib/market-intelligence/compare");
     return compareReports(archived(url.searchParams.get("a"), archive), archived(url.searchParams.get("b"), archive));
   }
   if (method === "GET" && parts[2]) return archived(decodeURIComponent(parts[2]), archive);

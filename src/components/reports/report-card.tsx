@@ -57,19 +57,19 @@ export function ReportCard({ report }: { report: ReportRecord }) {
         {report.isMock && <MockBadge />}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3">
         <span className="text-xs text-muted-foreground">{formatDateTime(report.createdAt)}</span>
         <div className="flex gap-1.5">
           {report.id && (
             <Button asChild variant="ghost" size="sm" title="تصدير PDF">
-              <Link href={reportPrintPath(report.symbol, report.id)} target="_blank" rel="noopener">
+              <Link href={reportPrintPath(report.symbol, report.id)} prefetch={false} target="_blank" rel="noopener">
                 <FileDown />
                 <span className="sr-only sm:not-sr-only">PDF</span>
               </Link>
             </Button>
           )}
           <Button asChild size="sm">
-            <Link href={href}>
+            <Link href={href} prefetch={false}>
               <ExternalLink />
               فتح التقرير
             </Link>

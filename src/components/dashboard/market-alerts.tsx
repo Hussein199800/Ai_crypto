@@ -10,7 +10,7 @@ import { reportPath } from "@/lib/routes";
 const ICONS = { info: Info, warning: TriangleAlert, critical: OctagonAlert };
 const TONES = { info: "text-info", warning: "text-warning", critical: "text-negative" };
 
-export function MarketAlerts({ alerts, loading }: { alerts?: MarketAlertItem[]; loading: boolean }) {
+export function MarketAlerts({ alerts, hasReadings, loading }: { alerts?: MarketAlertItem[]; hasReadings?: boolean; loading: boolean }) {
   return (
     <section aria-labelledby="alerts-title">
       <SectionTitle id="alerts-title" title="تنبيهات السوق" icon={Bell} />
@@ -22,7 +22,9 @@ export function MarketAlerts({ alerts, loading }: { alerts?: MarketAlertItem[]; 
             </div>
           ))
         ) : !alerts || alerts.length === 0 ? (
-          <div className="p-4 text-sm text-muted-foreground">لا توجد تنبيهات مهمة حاليًا. نعرض فقط التغيرات التي تتجاوز عتبات واضحة لتجنب الإزعاج.</div>
+          <div className="p-4 text-sm text-muted-foreground">
+            {hasReadings ? "لم تتجاوز القراءات المتاحة عتبات التنبيه." : "القراءات اللازمة لتوليد التنبيهات غير متاحة."}
+          </div>
         ) : (
           alerts.map((a) => {
             const Icon = ICONS[a.severity];
@@ -36,7 +38,7 @@ export function MarketAlerts({ alerts, loading }: { alerts?: MarketAlertItem[]; 
               </div>
             );
             return a.symbol ? (
-              <Link key={a.id} href={reportPath(a.symbol)} className="block hover:bg-accent/40">
+              <Link key={a.id} href={reportPath(a.symbol)} prefetch={false} className="block hover:bg-accent/40">
                 {body}
               </Link>
             ) : (

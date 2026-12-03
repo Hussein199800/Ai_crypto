@@ -4,22 +4,8 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Globe, ServerCog } from "lucide-react";
+import { ServerCog } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { STATIC_MODE } from "@/lib/static-mode";
-
-/** شريط النسخة الثابتة (GitHub Pages) */
-export function StaticBanner() {
-  if (!STATIC_MODE) return null;
-  return (
-    <div role="status" className="no-print border-b border-info/40 bg-info/10 text-info">
-      <div className="container flex items-center justify-center gap-2 py-1.5 text-center text-xs sm:text-sm">
-        <Globe className="h-4 w-4 shrink-0" aria-hidden />
-        نسخة ثابتة (GitHub Pages): التحليل يعمل في متصفحك ببيانات حية من مصادر عامة، والتقارير تُحفظ في هذا المتصفح فقط.
-      </div>
-    </div>
-  );
-}
 
 /** بديل للميزات التي تتطلب خادمًا وقاعدة بيانات */
 export function ServerOnlyNotice({ feature }: { feature: string }) {
@@ -32,10 +18,10 @@ export function ServerOnlyNotice({ feature }: { feature: string }) {
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button asChild>
-          <Link href="/reports">التقارير</Link>
+          <Link href="/intelligence" prefetch={false}>تحليل السوق</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href="/watchlist">المفضلة (محلية)</Link>
+          <Link href="/watchlist" prefetch={false}>المفضلة (محلية)</Link>
         </Button>
       </div>
     </div>

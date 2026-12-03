@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, FileSearch, Search } from "lucide-react";
@@ -12,6 +13,7 @@ import { EmptyState, ErrorState } from "@/components/common/states";
 import { apiGet, errorMessage } from "@/lib/client/fetcher";
 import { HORIZON_LABELS, RECOMMENDATION_GROUPS, RISK_LABELS } from "@/lib/formatters/labels";
 import type { ReportRecord } from "@/types/analysis";
+import { STATIC_MODE } from "@/lib/static-mode";
 import { GenerateReportDialog } from "./generate-report-dialog";
 import { ReportCard } from "./report-card";
 
@@ -70,11 +72,15 @@ export function ReportsView() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{params.get("mine") === "true" ? "تقاريري" : "التقارير"}</h1>
-          <p className="text-sm text-muted-foreground">تقارير تحليلية آلية محفوظة — كل تقرير يعكس البيانات وقت إنشائه.</p>
+          <h1 className="text-2xl font-bold">{params.get("mine") === "true" ? "تقاريري" : "تقارير الأصول"}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">تقارير فنية على عدّة أطر زمنية، بدرجة من 100.</p>
+          {STATIC_MODE && <p className="mt-1 text-xs text-muted-foreground">تُحفظ هذه التقارير في هذا المتصفح.</p>}
         </div>
         <GenerateReportDialog defaultOpen={params.get("new") === "1"} />
       </div>
+      <Link href="/intelligence" prefetch={false} className="inline-flex items-center rounded-md py-2 text-sm font-medium text-primary hover:underline">
+        تحليل السوق وتقييم العملات وفق 30 معيارًا
+      </Link>
 
       <div className="panel grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="relative sm:col-span-2">

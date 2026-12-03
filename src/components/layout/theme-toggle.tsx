@@ -11,7 +11,7 @@ export function ThemeToggle() {
   useEffect(() => setMounted(true), []);
   const dark = !mounted || resolvedTheme === "dark";
   return (
-    <Button variant="ghost" size="icon" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"} title={dark ? "الوضع الفاتح" : "الوضع الداكن"}>
+    <Button variant="ghost" size="icon" className="size-11" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"} title={dark ? "الوضع الفاتح" : "الوضع الداكن"}>
       {dark ? <Sun /> : <Moon />}
     </Button>
   );

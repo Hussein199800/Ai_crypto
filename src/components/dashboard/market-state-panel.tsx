@@ -26,15 +26,15 @@ export function MarketStatePanel({ data, loading }: { data?: DashboardData; load
         },
         {
           label: "مستوى المخاطرة",
-          value: RISK_LABELS[s.risk],
+          value: s.risk ? RISK_LABELS[s.risk] : "بيانات غير كافية",
           icon: ShieldAlert,
           tone: s.risk === "LOW" ? "text-positive" : s.risk === "HIGH" ? "text-negative" : "text-warning",
         },
         {
           label: "مرحلة السوق",
-          value: PHASE_LABELS[s.phase],
+          value: s.phase ? PHASE_LABELS[s.phase] : "بيانات غير كافية",
           icon: Layers,
-          tone: s.phase === "RISK_OFF" ? "text-negative" : s.phase === "NEUTRAL" ? "text-muted-foreground" : "text-info",
+          tone: s.phase === "RISK_OFF" ? "text-negative" : !s.phase || s.phase === "NEUTRAL" ? "text-muted-foreground" : "text-info",
         },
       ]
     : [];
