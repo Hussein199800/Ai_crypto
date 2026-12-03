@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ReportsView } from "@/components/reports/reports-view";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = { title: "التقارير" };
+export const metadata: Metadata = { title: "تقارير الأصول" };
 
 export default function ReportsPage() {
   return (

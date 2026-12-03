@@ -8,10 +8,10 @@ import { DataFreshness } from "@/components/common/data-freshness";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiGet, errorMessage } from "@/lib/client/fetcher";
 import { formatCompact, formatNumber, formatPercent, formatRelative } from "@/lib/formatters";
+import { TREND_LABELS } from "@/lib/formatters/labels";
 import type { DashboardData } from "@/lib/analysis/dashboard";
 import { MarketStatePanel } from "./market-state-panel";
 import { MoversList } from "./movers-list";
-import { LatestReports } from "./latest-reports";
 import { MarketAlerts } from "./market-alerts";
 import { reportPath } from "@/lib/routes";
 
@@ -22,9 +22,12 @@ export function DashboardView() {
     refetchInterval: 120_000,
   });
 
-  if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />;
   const d = q.data;
-  const updated = d ? formatRelative(d.meta.dataTime ?? d.meta.fetchedAt) : undefined;
+  if (q.isError && !d) return <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />;
+  const global = d?.global?.meta;
+  const dominance = d?.dominance?.meta;
+  const updated = global ? formatRelative(global.dataTime ?? global.fetchedAt) : undefined;
+  const dominanceUpdated = dominance ? formatRelative(dominance.dataTime ?? dominance.fetchedAt) : undefined;
   const fg = d?.fearGreed;
   const fgTone = fg ? (fg.value >= 75 ? "warning" : fg.value >= 55 ? "positive" : fg.value <= 25 ? "negative" : "neutral") : "neutral";
   const udc = d?.dominance?.usdtDominanceChange24h ?? null;
@@ -34,7 +37,7 @@ export function DashboardView() {
       <section aria-labelledby="stats-title">
         <h2 id="stats-title" className="sr-only">المؤشرات العامة</h2>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <DataFreshness meta={d?.meta} />
+          {global ? <DataFreshness meta={d?.meta} /> : !q.isLoading && <p className="text-sm text-muted-foreground">إجمالي السوق غير متاح حاليًا.</p>}
         </div>
         {q.isLoading || !d ? (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -58,7 +61,7 @@ export function DashboardView() {
               label="تغير السوق خلال 24 ساعة"
               icon={Activity}
               value={formatPercent(d.global?.marketCapChange24h)}
-              hint={d.state.trend === "UP" ? "صاعد" : d.state.trend === "DOWN" ? "هابط" : "عرضي"}
+              hint={TREND_LABELS[d.state.trend]}
               tone={toneOf(d.global?.marketCapChange24h)}
               updatedAt={updated}
               href="/charts?symbol=TOTAL"
@@ -70,7 +73,7 @@ export function DashboardView() {
               change={d.dominance?.btcDominanceChange24h ?? null}
               changeUnit="pts"
               tone="info"
-              updatedAt={updated}
+              updatedAt={dominanceUpdated}
               href={reportPath("BTC.D")}
             />
             <StatCard
@@ -81,7 +84,7 @@ export function DashboardView() {
               changeUnit="pts"
               hint={udc != null && udc > 0.15 ? "ارتفاع قوي ⚠" : undefined}
               tone={udc != null && udc > 0.15 ? "warning" : "neutral"}
-              updatedAt={updated}
+              updatedAt={dominanceUpdated}
               href={reportPath("USDT.D")}
             />
             <StatCard
@@ -99,7 +102,7 @@ export function DashboardView() {
               label="حجم التداول 24 ساعة"
               icon={BarChart3}
               value={formatCompact(d.global?.totalVolume24h)}
-              hint={d.global?.totalVolume24h && d.global.totalMarketCap ? `${((d.global.totalVolume24h / d.global.totalMarketCap) * 100).toFixed(2)}% من القيمة السوقية` : undefined}
+              hint={d.global?.totalVolume24h != null && d.global.totalMarketCap != null && d.global.totalMarketCap > 0 ? `${((d.global.totalVolume24h / d.global.totalMarketCap) * 100).toFixed(2)}% من القيمة السوقية` : undefined}
               tone="neutral"
               updatedAt={updated}
               href="/charts?symbol=TOTAL"
@@ -112,7 +115,7 @@ export function DashboardView() {
         <div className="lg:col-span-2">
           <MarketStatePanel data={d} loading={q.isLoading} />
         </div>
-        <MarketAlerts alerts={d?.alerts} loading={q.isLoading} />
+        <MarketAlerts alerts={d?.alerts} hasReadings={d?.hasAlertReadings} loading={q.isLoading} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -120,7 +123,6 @@ export function DashboardView() {
         <MoversList title="العملات الأكثر ضعفًا" icon={Activity} items={d?.weakest} loading={q.isLoading} tone="negative" />
       </div>
 
-      <LatestReports />
     </div>
   );
 }

@@ -1,30 +1,19 @@
 import { z, ZodError } from "zod";
 import { ASSETS, getAssetConfig } from "@/config/assets";
-import { fetchAndAnalyze } from "@/lib/analysis/build-report";
-import { buildChartData } from "@/lib/analysis/chart-data";
-import { buildDashboardData, type ScoreSummary } from "@/lib/analysis/dashboard";
+import type { ScoreSummary } from "@/lib/analysis/dashboard";
 import { HttpError } from "@/lib/errors";
 import { RECOMMENDATION_GROUPS } from "@/lib/formatters/labels";
 import { ProviderError, UnknownSymbolError } from "@/lib/providers/errors";
-import { LiveProvider } from "@/lib/providers/live";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { chartQuerySchema, firstError, generateReportSchema, reportsQuerySchema, symbolSchema, toolsQuerySchema } from "@/lib/validators";
-import { computeTools } from "@/lib/tools/run";
 import type { ReportRecord } from "@/types/analysis";
-import type { MarketDataProvider } from "@/types/market";
-import { BrowserSnapshotStore } from "./browser-snapshots";
+import { getBrowserProvider } from "./provider";
 import { newReportId, readReports, saveReport } from "./report-store";
 
 /**
  * واجهة API محلية تعمل داخل المتصفح للنسخة الثابتة (GitHub Pages).
  * تحاكي مسارات /api/* التي تستخدمها الواجهة، دون خادم أو قاعدة بيانات.
  */
-let provider: MarketDataProvider | null = null;
-function getProvider() {
-  provider ??= new LiveProvider({ snapshots: new BrowserSnapshotStore() });
-  return provider;
-}
-
 export class LocalApiError extends Error {
   constructor(
     message: string,
@@ -53,40 +42,44 @@ async function handle(method: string, url: string, body?: unknown): Promise<unkn
 
   if (seg[1] === "intelligence") {
     const { localIntelligence } = await import("./intelligence");
-    return localIntelligence(method, u, body, getProvider());
+    return localIntelligence(method, u, body);
   }
 
   if (method === "GET" && path === "/api/market/overview") {
-    return buildDashboardData(getProvider(), async (symbols) => scoresFor(symbols));
+    const [{ buildDashboardData }, provider] = await Promise.all([import("@/lib/analysis/dashboard"), getBrowserProvider()]);
+    return buildDashboardData(provider, async (symbols) => scoresFor(symbols));
   }
-  if (method === "GET" && path === "/api/market/global") return getProvider().getGlobalMarketData();
-  if (method === "GET" && path === "/api/market/dominance") return getProvider().getDominanceData();
-  if (method === "GET" && path === "/api/market/fear-greed") return getProvider().getFearGreedIndex();
-  if (method === "GET" && path === "/api/market/news") return getProvider().getMarketNews();
+  if (method === "GET" && path === "/api/market/global") return (await getBrowserProvider()).getGlobalMarketData();
+  if (method === "GET" && path === "/api/market/dominance") return (await getBrowserProvider()).getDominanceData();
+  if (method === "GET" && path === "/api/market/fear-greed") return (await getBrowserProvider()).getFearGreedIndex();
+  if (method === "GET" && path === "/api/market/news") return (await getBrowserProvider()).getMarketNews();
 
   if (method === "GET" && path === "/api/assets") {
     const symbols = q.symbols
       ? z.array(symbolSchema).max(50).parse(q.symbols.split(",").filter(Boolean))
       : ASSETS.filter((a) => a.kind === "CRYPTO" || a.kind === "STABLECOIN").map((a) => a.symbol);
-    const p = getProvider();
+    const p = await getBrowserProvider();
     const overviews = p.getAssetsOverview ? await p.getAssetsOverview(symbols) : [];
     const scores = scoresFor(symbols);
     return { assets: overviews.map((o) => ({ ...o, analysis: scores[o.symbol] ?? null })) };
   }
   if (method === "GET" && seg[1] === "assets" && seg[2]) {
-    return getProvider().getAssetOverview(symbolSchema.parse(decodeURIComponent(seg[2])));
+    const symbol = symbolSchema.parse(decodeURIComponent(seg[2]));
+    return (await getBrowserProvider()).getAssetOverview(symbol);
   }
 
   if (method === "GET" && seg[1] === "charts" && seg[2]) {
     const symbol = symbolSchema.parse(decodeURIComponent(seg[2]));
     const cq = chartQuerySchema.parse(q);
-    return buildChartData(getProvider(), symbol, cq.timeframe, cq.limit);
+    const [{ buildChartData }, provider] = await Promise.all([import("@/lib/analysis/chart-data"), getBrowserProvider()]);
+    return buildChartData(provider, symbol, cq.timeframe, cq.limit);
   }
 
   if (method === "GET" && seg[1] === "tools" && seg[2]) {
     const symbol = symbolSchema.parse(decodeURIComponent(seg[2]));
     const tq = toolsQuerySchema.parse(q);
-    return computeTools(getProvider(), symbol, tq.timeframe, tq.tools);
+    const [{ computeTools }, provider] = await Promise.all([import("@/lib/tools/run"), getBrowserProvider()]);
+    return computeTools(provider, symbol, tq.timeframe, tq.tools);
   }
 
   if (method === "GET" && path === "/api/reports") {
@@ -125,7 +118,8 @@ async function handle(method: string, url: string, body?: unknown): Promise<unkn
     const rl = rateLimit("static:generate", 4, 60_000);
     if (!rl.ok) throw new LocalApiError(`طلبات متتالية كثيرة لحماية حدود مزودي البيانات المجانية. انتظر ${rl.retryAfterSec} ثانية.`, 429);
     const input = generateReportSchema.parse(body ?? {});
-    const { report } = await fetchAndAnalyze(getProvider(), input.symbol, input.horizon);
+    const [{ fetchAndAnalyze }, provider] = await Promise.all([import("@/lib/analysis/build-report"), getBrowserProvider()]);
+    const { report } = await fetchAndAnalyze(provider, input.symbol, input.horizon);
     const record: ReportRecord = {
       id: newReportId(),
       symbol: report.symbol,

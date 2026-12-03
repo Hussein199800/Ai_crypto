@@ -12,10 +12,11 @@ export function SiteFooter() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span dir="ltr">© {new Date().getFullYear()} CryptoScope AI</span>
           <nav className="flex flex-wrap gap-4" aria-label="روابط التذييل">
-            <Link href="/about#risk" className="hover:text-foreground">تنبيه المخاطر</Link>
-            <Link href="/about#privacy" className="hover:text-foreground">سياسة الخصوصية</Link>
-            <Link href="/about#terms" className="hover:text-foreground">شروط الاستخدام</Link>
-            <Link href="/about#sources" className="hover:text-foreground">مصادر البيانات</Link>
+            <Link href="/about" prefetch={false} className="hover:text-foreground">حول المنصة</Link>
+            <Link href="/about#risk" prefetch={false} className="hover:text-foreground">المخاطر</Link>
+            <Link href="/about#privacy" prefetch={false} className="hover:text-foreground">الخصوصية</Link>
+            <Link href="/about#terms" prefetch={false} className="hover:text-foreground">الشروط</Link>
+            <Link href="/about#sources" prefetch={false} className="hover:text-foreground">مصادر البيانات</Link>
           </nav>
         </div>
       </div>

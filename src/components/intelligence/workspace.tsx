@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, ArrowLeft, ChartNoAxesCombined, Coins, Droplets, GitCompareArrows, Loader2, Radio, SlidersHorizontal } from "lucide-react";
+import { Activity, ArrowLeft, ChartNoAxesCombined, Coins, Droplets, GitCompareArrows, Loader2, Radio } from "lucide-react";
 import { apiGet, apiSend, ApiClientError, errorMessage } from "@/lib/client/fetcher";
-import type { compareReports } from "@/lib/market-intelligence/compare";
 import { STATIC_MODE } from "@/lib/static-mode";
 import { dateText } from "@/lib/market-intelligence/format";
 import { REPORT_KINDS, REPORT_LABELS, type ArchiveItem, type MarketReport, type ReportKind } from "@/lib/market-intelligence/types";
 import { ReportDisplay } from "./report";
+import { Comparison } from "./comparison";
 
 const actions = { market: Activity, asset: Coins, liquidity: Droplets, opportunities: ChartNoAxesCombined, predictions: Radio };
-const shell = "rounded-3xl border border-border/70 bg-card p-5 sm:p-6";
+const descriptions: Record<ReportKind, string> = {
+  market: "قراءة شاملة للسوق، من الاقتصاد الكلي والسيولة إلى اتجاهات الأصول والمخاطر.",
+  asset: "تقييم العملة من 300 نقطة مع مناطق الدخول والإبطال والسيناريوهات عند توفر البيانات.",
+  liquidity: "راقب المعروض النقدي والسيولة في الأصول الرقمية وحركة المشتقات.",
+  opportunities: "رتّب الفرص بحسب البيانات المتاحة واطّلع على تغطية المعايير لكل أصل.",
+  predictions: "اطّلع على تسعير أحداث السوق في Polymarket وKalshi والسيولة حولها.",
+};
+const shell = "rounded-2xl border border-border/70 bg-card p-4 sm:p-6";
 const field = "h-11 min-w-0 rounded-xl border bg-background px-3 text-sm";
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium disabled:opacity-50";
 const primary = `${button} bg-primary text-primary-foreground hover:bg-primary/90`;
@@ -35,43 +42,19 @@ function usePreference(key: string) {
   return [value, setValue] as const;
 }
 
-function Comparison({ archive }: { archive: ArchiveItem[] }) {
-  const [left, setLeft] = useState("");
-  const [right, setRight] = useState("");
-  const result = useMutation({
-    mutationFn: () => apiGet<ReturnType<typeof compareReports>>(`/api/intelligence/compare?a=${encodeURIComponent(left)}&b=${encodeURIComponent(right)}`),
-  });
-  return <section className={shell} aria-label="مقارنة التقارير">
-    <h2 className="text-lg font-semibold">مقارنة التقارير</h2>
-    <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-      {[[left, setLeft, "التقرير الأول"], [right, setRight, "التقرير الثاني"]].map(([value, set, label]) =>
-        <select key={label as string} className={field} aria-label={label as string} value={value as string} onChange={(e) => {
-          (set as (v: string) => void)(e.target.value);
-          result.reset();
-        }}>
-          <option value="">{label as string}</option>
-          {archive.map((entry) => <option value={entry.id} key={entry.id}>{REPORT_LABELS[entry.kind]} {entry.query ?? ""} · {dateText(entry.createdAt)}{entry.shariaOnly ? " · شرعي" : ""}</option>)}
-        </select>
-      )}
-      <button className={primary} type="button" disabled={!left || !right || left === right || result.isPending} onClick={() => result.mutate()}>قارن</button>
-    </div>
-    {result.isError && <p role="alert" className="mt-3 text-sm text-destructive">{errorMessage(result.error)}</p>}
-    {result.data && <div className="mt-4 whitespace-pre-wrap break-words rounded-xl bg-muted/50 p-4 text-sm leading-relaxed" dir="auto">{result.data.text}</div>}
-  </section>;
-}
-
 export function IntelligenceWorkspace() {
   const params = useSearchParams();
   const router = useRouter();
   const client = useQueryClient();
   const id = params.get("id");
-  const [kind, setKind] = useState<ReportKind>("market");
-  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<ReportKind>(() => REPORT_KINDS.find((value) => value === params.get("kind")) ?? "market");
+  const [query, setQuery] = useState(() => (params.get("symbol") ?? "").slice(0, 100));
   const [shariaOnly, setSharia] = usePreference("cs:intelligence:sharia");
   const [compact, setCompact] = usePreference("cs:intelligence:compact");
   const [compare, setCompare] = useState(false);
   const [extra, setExtra] = useState<{ reports: ArchiveItem[]; next: string | null } | null>(null);
   const [retryId, setRetryId] = useState<string | null>(null);
+  const reportElement = useRef<HTMLElement>(null);
   const archive = useQuery({
     queryKey: ["intelligence-archive"],
     queryFn: () => apiGet<{ reports: ArchiveItem[]; next: string | null }>("/api/intelligence"),
@@ -81,6 +64,12 @@ export function IntelligenceWorkspace() {
     queryFn: () => apiGet<Archived>(`/api/intelligence/${encodeURIComponent(id!)}`),
     enabled: Boolean(id),
   });
+  const displayedId = archived.data?.info.id;
+  useEffect(() => {
+    if (!displayedId) return;
+    reportElement.current?.focus({ preventScroll: true });
+    reportElement.current?.scrollIntoView({ block: "start" });
+  }, [displayedId]);
   const append = useMutation({
     mutationFn: (cursor: string) => apiGet<{ reports: ArchiveItem[]; next: string | null }>(`/api/intelligence?cursor=${encodeURIComponent(cursor)}`),
     onSuccess: (newPage) => setExtra((before) => ({ reports: [...(before?.reports ?? []), ...newPage.reports], next: newPage.next })),
@@ -93,7 +82,7 @@ export function IntelligenceWorkspace() {
       setRetryId(null);
       client.setQueryData(["intelligence-report", response.info.id], response);
       void client.invalidateQueries({ queryKey: ["intelligence-archive"] });
-      router.replace(`/intelligence?id=${response.info.id}#intelligence-report`, { scroll: false });
+      router.replace(reportLink(response.info), { scroll: false });
     },
     onError: (error) => {
       if (error instanceof ApiClientError && error.status >= 400 && error.status < 500 && error.status !== 429) setRetryId(null);
@@ -109,18 +98,23 @@ export function IntelligenceWorkspace() {
     analysis.reset();
     setRetryId(null);
   }
+  function reportLink(entry: ArchiveItem) {
+    const search = new URLSearchParams({ id: entry.id, kind: entry.kind });
+    if (entry.query) search.set("symbol", entry.query);
+    return `/intelligence?${search}#intelligence-report`;
+  }
   const archiveItems = [...new Map([...(archive.data?.reports ?? []), ...(extra?.reports ?? [])].map((entry) => [entry.id, entry])).values()];
   const cursor = extra ? extra.next : archive.data?.next;
   return <div className="mx-auto max-w-6xl space-y-5 pb-8">
-    <header className="relative overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-bl from-primary/15 via-background to-background px-6 py-8 sm:px-10 sm:py-10">
-      <div className="relative max-w-3xl">
-        <Activity className="mb-5 size-9 rounded-xl bg-primary/10 p-2 text-primary" aria-hidden="true" />
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">تحليل السوق</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">حلّل السوق والسيولة والعملات، وراجع تقارير الموقع وتيليجرام من الأرشيف.</p>
+    <header className="no-print flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">تحليل السوق</h1>
+        <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">ابدأ بتحليل محدد أو استعرض السوق كاملاً.</p>
       </div>
+      <a className={neutral} href="#intelligence-archive">الأرشيف والمقارنة</a>
     </header>
 
-    <section className={shell} aria-label="إنشاء تحليل">
+    <section className={`${shell} no-print`} aria-label="إنشاء تحليل">
       <form onSubmit={submit}>
         <fieldset disabled={analysis.isPending} className="space-y-4">
           <legend className="mb-3 text-lg font-semibold">تحليل جديد</legend>
@@ -134,6 +128,7 @@ export function IntelligenceWorkspace() {
               </button>;
             })}
           </div>
+          <p className="min-h-10 text-sm text-muted-foreground sm:min-h-0">{descriptions[kind]}</p>
           {kind === "asset" && <label className="block space-y-1.5 text-sm">
             <span>رمز العملة أو معرّف CoinGecko</span>
             <input className={`${field} block w-full sm:max-w-sm`} required dir="ltr" placeholder="BTC أو bitcoin" value={query} maxLength={100}
@@ -151,8 +146,9 @@ export function IntelligenceWorkspace() {
           </div>
         </fieldset>
         <p className="mt-3 text-xs text-muted-foreground">{STATIC_MODE
-          ? "تُحفظ نتائج هذه النسخة في هذا المتصفح. تتوفر هنا القراءات العامة التي يسمح المصدر بجلبها من المتصفح."
+          ? "تُحفظ التقارير في هذا المتصفح. تظهر المصادر التي تحتاج خادمًا في قائمة التغطية."
           : "يُنشر التقرير في الأرشيف العام. قد يستغرق مسح السوق بضع دقائق."}</p>
+        {analysis.isPending && <p className="sr-only" role="status">جارٍ جلب المصادر وإنشاء التقرير.</p>}
         {analysis.isError && <p className="mt-3 text-sm text-destructive" role="alert">
           {errorMessage(analysis.error)} {analysis.error instanceof ApiClientError && analysis.error.status === 401 &&
             <Link className="font-medium underline" href="/login?callbackUrl=%2Fintelligence">تسجيل الدخول</Link>}
@@ -160,29 +156,33 @@ export function IntelligenceWorkspace() {
       </form>
     </section>
 
-    <div className="flex flex-wrap gap-2">
-      <button className={neutral} type="button" aria-expanded={compare} onClick={() => setCompare(!compare)}>
-        <GitCompareArrows className="size-4" aria-hidden="true" /> مقارنة التقارير
-      </button>
-      <button className={neutral} type="button" aria-pressed={compact} onClick={() => setCompact(!compact)}>
-        <SlidersHorizontal className="size-4" aria-hidden="true" /> عرض مختصر
-      </button>
-    </div>
-
-    {compare && <Comparison archive={archiveItems} />}
     {archived.isPending && id && <p role="status">جارٍ تحميل التقرير…</p>}
     {archived.isError && <p className="text-destructive" role="alert">{errorMessage(archived.error)}</p>}
-    {archived.data && <ReportDisplay {...archived.data} compact={compact} />}
+    {archived.data && <section id="intelligence-report" ref={reportElement} tabIndex={-1}
+      aria-labelledby="intelligence-report-title" className="scroll-mt-20 rounded-2xl focus:outline-none">
+      <ReportDisplay {...archived.data} compact={compact} onCompactChange={() => setCompact(!compact)} />
+    </section>}
 
-    <section className={shell} aria-label="أرشيف التقارير">
-      <h2 className="text-xl font-semibold">الأرشيف</h2>
+    <section id="intelligence-archive" className={`${shell} no-print scroll-mt-20 space-y-3`} aria-label="أرشيف التقارير">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold">أرشيف التحليل</h2>
+        {archiveItems.length >= 2 && <button className={neutral} type="button" aria-expanded={compare} onClick={() => setCompare(!compare)}>
+          <GitCompareArrows className="size-4" aria-hidden="true" /> مقارنة التقارير
+        </button>}
+      </div>
+      {compare && archiveItems.length >= 2 && <Comparison archive={archiveItems} />}
       {archive.isPending && <p className="mt-3 text-sm" role="status">جارٍ تحميل الأرشيف…</p>}
       {archive.isError && <p className="mt-3 text-sm text-destructive" role="alert">{errorMessage(archive.error)}</p>}
       {archive.isSuccess && !archiveItems.length && <p className="mt-3 text-sm text-muted-foreground">سيظهر أول تقرير هنا بعد اكتماله.</p>}
       <ul className="mt-2 divide-y">
         {archiveItems.map((entry) => <li key={entry.id}>
-          <Link className="flex items-center justify-between gap-4 rounded-lg py-3 hover:text-primary"
-            aria-current={id === entry.id ? "true" : undefined} href={`/intelligence?id=${entry.id}#intelligence-report`} scroll={false}>
+          <Link className="flex items-center justify-between gap-4 rounded-lg px-2 py-3 hover:bg-muted/50 hover:text-primary"
+            aria-current={id === entry.id ? "true" : undefined} href={reportLink(entry)} prefetch={false} scroll={false}
+            onNavigate={() => {
+              if (id !== entry.id) return;
+              reportElement.current?.focus({ preventScroll: true });
+              reportElement.current?.scrollIntoView({ block: "start" });
+            }}>
             <div className="min-w-0">
               <p className="font-medium">{REPORT_LABELS[entry.kind]} {entry.query && <bdi>{entry.query}</bdi>}</p>
               <p className="text-xs text-muted-foreground"><bdi>{dateText(entry.createdAt)}</bdi> · {entry.origin === "telegram" ? "تيليجرام" : entry.origin === "browser" ? "هذا المتصفح" : "الموقع"}{entry.shariaOnly && " · فلترة شرعية"}</p>

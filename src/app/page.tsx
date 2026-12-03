@@ -1,19 +1,25 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
-import { Disclaimer } from "@/components/common/disclaimer";
 
 export default function HomePage() {
   return (
-    <div className="space-y-6">
-      <section className="panel panel-glow relative overflow-hidden p-5 sm:p-7">
-        <div className="max-w-3xl">
-          <h1 className="text-2xl font-bold leading-tight sm:text-3xl">منصة تحليل العملات الرقمية بذكاء متعدد المؤشرات</h1>
-          <p className="mt-2 text-muted-foreground sm:text-lg">حلّل اتجاه السوق، الزخم، السيولة، والمخاطر في لوحة واحدة.</p>
-          <Button asChild className="mt-4"><Link href="/intelligence">افتح تحليل السوق</Link></Button>
+    <div className="space-y-7">
+      <header className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">نظرة على السوق</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">القيمة السوقية والسيولة والهيمنة وحركة الأصول.</p>
         </div>
-      </section>
-      <Disclaimer short />
+        <div className="flex flex-wrap gap-2">
+          <Button asChild className="min-h-11">
+            <Link href="/intelligence" prefetch={false}>حلّل السوق <ArrowLeft aria-hidden="true" /></Link>
+          </Button>
+          <Button asChild variant="outline" className="min-h-11">
+            <Link href="/intelligence?kind=opportunities" prefetch={false}>أفضل الفرص</Link>
+          </Button>
+        </div>
+      </header>
       <DashboardView />
     </div>
   );

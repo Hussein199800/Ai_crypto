@@ -54,6 +54,10 @@
     @apply border-border;
   }
 
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ring;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }

@@ -10,7 +10,6 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { DataFreshness } from "@/components/common/data-freshness";
-import { Disclaimer } from "@/components/common/disclaimer";
 import { ErrorState } from "@/components/common/states";
 import { apiGet, errorMessage } from "@/lib/client/fetcher";
 import { formatAssetValue } from "@/lib/formatters";
@@ -26,6 +25,7 @@ import { ToolCard } from "./tool-card";
 
 const FAV_KEY = "cryptoscope:tool-favorites:v1";
 type Filter = "all" | "favorites" | ToolCategory;
+const filters = ["all", "favorites", ...Object.keys(TOOL_CATEGORY_LABELS)] as Filter[];
 
 function readFavs(): string[] {
   try {
@@ -43,6 +43,7 @@ export function ToolsWorkspace() {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [favs, setFavs] = useState<string[]>([]);
+  const [showClock, setShowClock] = useState(false);
   useEffect(() => setFavs(readFavs()), []);
 
   const toggleFav = (id: string) => {
@@ -79,17 +80,13 @@ export function ToolsWorkspace() {
   const riskPlan = byId.get("risk-plan");
   const stop = riskPlan?.levels?.find((l) => l.label === "وقف الخسارة")?.price;
   const target = riskPlan?.levels?.find((l) => l.label.startsWith("هدف"))?.price;
+  const filterLabel = (f: Filter) => f === "all" ? "كل الأدوات" : f === "favorites" ? `المفضلة (${favs.length})` : TOOL_CATEGORY_LABELS[f];
 
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold">أدوات التحليل</h1>
-        <p className="text-sm text-muted-foreground">29 أداة تحليل فني وإحصائي تعمل على بيانات حية — كل أداة تعرض نتيجتها وشرحها بالعربية.</p>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <DailyCloseCountdown />
-        <FearGreedCard />
+        <p className="text-sm text-muted-foreground">اختر الأصل والإطار الزمني، ثم تصفّح الأدوات الفنية والإحصائية.</p>
       </div>
 
       <Card className="grid gap-3 p-3 lg:grid-cols-[auto_auto_1fr]">
@@ -100,14 +97,14 @@ export function ToolsWorkspace() {
             </option>
           ))}
         </Select>
-        <div className="scroll-x flex rounded-md border p-0.5" role="group" aria-label="الإطار الزمني">
+        <div className="flex flex-wrap rounded-md border p-0.5" role="group" aria-label="الإطار الزمني">
           {TIMEFRAMES.map((tf) => (
             <button
               key={tf}
               type="button"
               onClick={() => setTimeframe(tf)}
               aria-pressed={timeframe === tf}
-              className={cn("whitespace-nowrap rounded px-3 py-1.5 text-xs", timeframe === tf ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}
+              className={cn("min-h-10 whitespace-nowrap rounded px-2.5 text-xs", timeframe === tf ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}
             >
               {TIMEFRAME_LABELS[tf]}
             </button>
@@ -119,17 +116,22 @@ export function ToolsWorkspace() {
         </div>
       </Card>
 
-      <div className="scroll-x flex gap-2 pb-1" role="tablist" aria-label="تصنيف الأدوات">
-        {(["all", "favorites", ...Object.keys(TOOL_CATEGORY_LABELS)] as Filter[]).map((f) => (
+      <label className="grid gap-1.5 text-sm md:hidden">
+        تصنيف الأدوات
+        <Select aria-label="تصنيف الأدوات" className="min-h-11" value={filter} onChange={(event) => setFilter(event.target.value as Filter)}>
+          {filters.map((f) => <option key={f} value={f}>{filterLabel(f)}</option>)}
+        </Select>
+      </label>
+      <div className="hidden flex-wrap gap-2 md:flex" role="group" aria-label="تصنيف الأدوات">
+        {filters.map((f) => (
           <button
             key={f}
             type="button"
-            role="tab"
-            aria-selected={filter === f}
+            aria-pressed={filter === f}
             onClick={() => setFilter(f)}
             className={cn("whitespace-nowrap rounded-full border px-3 py-1.5 text-xs", filter === f ? "border-primary bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent")}
           >
-            {f === "all" ? "الكل" : f === "favorites" ? `★ المفضلة (${favs.length})` : TOOL_CATEGORY_LABELS[f as ToolCategory]}
+            {filterLabel(f)}
           </button>
         ))}
       </div>
@@ -159,6 +161,19 @@ export function ToolsWorkspace() {
         </Card>
       )}
 
+      <details className="rounded-xl border bg-card p-3" onToggle={(event) => setShowClock(event.currentTarget.open)}>
+        <summary className="cursor-pointer text-sm font-medium">موعد إغلاق الشمعة اليومية ومؤشر الخوف والطمع</summary>
+        {showClock && <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <DailyCloseCountdown />
+          <FearGreedCard />
+        </div>}
+      </details>
+
+      {(filter === "all" || filter === "risk") && <details className="rounded-xl border bg-card p-3" open={filter === "risk" || undefined}>
+        <summary className="cursor-pointer text-sm font-medium">حاسبة حجم المركز</summary>
+        <RiskCalculator key={symbol} defaults={{ entry: q.data?.price ?? undefined, stop, target }} />
+      </details>}
+
       {visible.length === 0 ? (
         <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{filter === "favorites" ? "لم تضف أي أداة إلى المفضلة بعد — اضغط النجمة على أي أداة." : "لا توجد أدوات مطابقة للبحث."}</p>
       ) : (
@@ -168,10 +183,6 @@ export function ToolsWorkspace() {
           ))}
         </div>
       )}
-
-      {(filter === "all" || filter === "risk") && <RiskCalculator key={`${symbol}-${q.data?.generatedAt ?? ""}`} defaults={{ entry: q.data?.price ?? undefined, stop, target }} />}
-
-      <Disclaimer />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileDown, Loader2, RefreshCw, Star } from "lucide-react";
@@ -16,8 +16,11 @@ import { ApiClientError, apiGet, apiSend, errorMessage } from "@/lib/client/fetc
 import { HORIZON_DESCRIPTIONS } from "@/lib/formatters/labels";
 import { formatRelative } from "@/lib/formatters";
 import type { Horizon, ReportRecord } from "@/types/analysis";
-import { ReportContent } from "./report-content";
 import { reportPath, reportPrintPath } from "@/lib/routes";
+
+const ReportContent = dynamic(() => import("./report-content").then((module) => module.ReportContent), {
+  loading: () => <Skeleton className="h-48" />,
+});
 
 export function ReportView({ symbol }: { symbol: string }) {
   const params = useSearchParams();
@@ -26,7 +29,6 @@ export function ReportView({ symbol }: { symbol: string }) {
   const qc = useQueryClient();
   const wl = useWatchlist();
   const cfg = getAssetConfig(symbol);
-  const autoTriggered = useRef(false);
 
   const q = useQuery({
     queryKey: ["report", symbol, id],
@@ -52,14 +54,6 @@ export function ReportView({ symbol }: { symbol: string }) {
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
-
-  // إنشاء تقرير تلقائيًا عند عدم وجود تقرير سابق لهذا الأصل
-  useEffect(() => {
-    if (!id && q.isSuccess && q.data === null && !autoTriggered.current && !gen.isPending) {
-      autoTriggered.current = true;
-      gen.mutate("MEDIUM");
-    }
-  }, [id, q.isSuccess, q.data, gen]);
 
   if (!cfg) return <EmptyState title="الرمز غير مدعوم" description="تحقق من رمز العملة وحاول مرة أخرى." action={<Button asChild><Link href="/reports">العودة للتقارير</Link></Button>} />;
   if (q.isError) {
@@ -127,7 +121,7 @@ export function ReportView({ symbol }: { symbol: string }) {
       </Button>
       {record.id && (
         <Button size="sm" variant="outline" asChild>
-          <Link href={reportPrintPath(symbol, record.id)} target="_blank" rel="noopener">
+          <Link href={reportPrintPath(symbol, record.id)} prefetch={false} target="_blank" rel="noopener">
             <FileDown />
             تصدير PDF
           </Link>
@@ -138,6 +132,11 @@ export function ReportView({ symbol }: { symbol: string }) {
 
   return (
     <div className="space-y-3">
+      {cfg.kind === "CRYPTO" && <div className="no-print flex justify-end">
+        <Link href={`/intelligence?${new URLSearchParams({ kind: "asset", symbol })}`} prefetch={false} className="text-sm font-medium text-primary hover:underline">
+          حلّل {cfg.display} وفق المعايير الثلاثين
+        </Link>
+      </div>}
       {ageHours > 6 && (
         <div role="status" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
           هذا التقرير أُنشئ {formatRelative(record.createdAt)} وقد لا يعكس حالة السوق الحالية. اضغط «تحديث التحليل» للحصول على تقييم جديد.

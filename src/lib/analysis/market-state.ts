@@ -6,8 +6,8 @@ import { combineMarketTrend, dailyTrend, determinePhase } from "./market-context
 export interface MarketState {
   trend: TrendDirection;
   liquidity: "HIGH" | "MEDIUM" | "LOW" | "UNKNOWN";
-  risk: RiskLevel;
-  phase: MarketPhase;
+  risk: RiskLevel | null;
+  phase: MarketPhase | null;
   notes: string[];
 }
 
@@ -27,7 +27,7 @@ export function computeMarketState(g: GlobalMarketData | null, d: DominanceData 
   const trend: TrendDirection = combineMarketTrend(tc, btcTrend);
 
   let liquidity: MarketState["liquidity"] = "UNKNOWN";
-  if (g?.totalVolume24h && g.totalMarketCap) {
+  if (g?.totalVolume24h != null && g.totalMarketCap != null && g.totalMarketCap > 0) {
     const ratio = (g.totalVolume24h / g.totalMarketCap) * 100;
     liquidity = ratio >= 6 ? "HIGH" : ratio >= 3 ? "MEDIUM" : "LOW";
     notes.push(`نسبة حجم التداول إلى القيمة السوقية ${ratio.toFixed(2)}%.`);
@@ -44,9 +44,12 @@ export function computeMarketState(g: GlobalMarketData | null, d: DominanceData 
   if (tc != null && Math.abs(tc) > 5) riskPts += 2;
   else if (tc != null && Math.abs(tc) > 2.5) riskPts += 1;
   if (trend === "DOWN") riskPts += 1;
-  const risk: RiskLevel = riskPts >= 4 ? "HIGH" : riskPts >= 2 ? "MEDIUM" : "LOW";
+  const riskReadings = [fg?.value, udc, tc, btcTrend === "UNKNOWN" ? null : btcTrend];
+  const risk: MarketState["risk"] = riskReadings.filter((reading) => reading != null).length < 2
+    ? null
+    : riskPts >= 4 ? "HIGH" : riskPts >= 2 ? "MEDIUM" : "LOW";
 
-  const phase = determinePhase({
+  const phase = tc == null || (d?.btcDominanceChange24h == null && udc == null) ? null : determinePhase({
     btcDominance: d?.btcDominance ?? null,
     btcDominanceChange24h: d?.btcDominanceChange24h ?? null,
     usdtDominanceChange24h: udc,

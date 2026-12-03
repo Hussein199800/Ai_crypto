@@ -88,21 +88,27 @@ function OpportunityCard({ asset }: { asset: Opportunity }) {
   </article>;
 }
 
-export function ReportDisplay({ report, info, compact }: { report: MarketReport; info: ArchiveItem; compact: boolean }) {
+export function ReportDisplay({ report, info, compact, onCompactChange }: {
+  report: MarketReport; info: ArchiveItem; compact: boolean; onCompactChange: () => void;
+}) {
   const market = report.kind === "market";
   const assets = report.assets.length > 0 && <section className="space-y-3" aria-label="نتائج الأصول">
     {report.assets.map((a) => <OpportunityCard key={a.id} asset={a} />)}
   </section>;
-  return <div className="space-y-5" id="intelligence-report">
+  return <div className="space-y-5">
     <header className={`${panel} bg-gradient-to-bl from-primary/10 via-card to-card`}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold">{REPORT_LABELS[report.kind]}</h2>
+          <h2 id="intelligence-report-title" className="text-2xl font-semibold">{REPORT_LABELS[report.kind]}</h2>
           <p className="mt-1 text-sm text-muted-foreground"><bdi>{dateText(report.createdAt)}</bdi> · {info.origin === "telegram" ? "تيليجرام" : info.origin === "browser" ? "هذا المتصفح" : "الموقع"}{report.kind !== "predictions" && ` · الفلترة الشرعية ${report.shariaOnly ? "مفعلة" : "متوقفة"}`}</p>
         </div>
-        {report.scope === "browser" ? <button type="button" onClick={() => void printReport(report)} className="inline-flex items-center gap-2 rounded-full border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"><FileDown aria-hidden="true" className="size-4" /> طباعة / حفظ PDF</button> : <a href={`/api/intelligence/${info.id}/pdf`} className="inline-flex items-center gap-2 rounded-full border bg-background px-4 py-2 text-sm font-medium hover:bg-muted">
-          <FileDown aria-hidden="true" className="size-4" /> تنزيل PDF
-        </a>}
+        <div className="no-print flex flex-wrap gap-2">
+          {report.scope === "browser" ? <button type="button" onClick={() => void printReport(report)} className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium hover:bg-muted"><FileDown aria-hidden="true" className="size-4" /> طباعة / حفظ PDF</button> : <a href={`/api/intelligence/${info.id}/pdf`} className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium hover:bg-muted">
+            <FileDown aria-hidden="true" className="size-4" /> تنزيل PDF
+          </a>}
+          <button type="button" aria-pressed={compact} onClick={onCompactChange}
+            className={`min-h-11 rounded-full border px-4 text-sm font-medium ${compact ? "border-primary/40 bg-primary/10 text-primary" : "hover:bg-muted"}`}>عرض مختصر</button>
+        </div>
       </div>
       <p className="mt-4 font-medium">{report.verdict}</p>
       {report.brief && <div className="mt-2 space-y-2 text-sm text-muted-foreground">

@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function UserMenu() {
+export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
   const { data, status } = useSession();
   if (status === "loading") return <Skeleton className="h-9 w-24" />;
   if (!data?.user) {
     return (
       <Button asChild size="sm">
-        <Link href="/login">
+        <Link href="/login" prefetch={false} onClick={onNavigate}>
           <LogIn />
           تسجيل الدخول
         </Link>
@@ -33,19 +33,19 @@ export function UserMenu() {
         <DropdownMenuLabel className="truncate">{data.user.email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/reports?mine=true">
+          <Link href="/reports?mine=true" prefetch={false} onClick={onNavigate}>
             <FileText />
             تقاريري
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/watchlist">
+          <Link href="/watchlist" prefetch={false} onClick={onNavigate}>
             <Star />
             المفضلة
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/alerts">
+          <Link href="/alerts" prefetch={false} onClick={onNavigate}>
             <Bell />
             التنبيهات
           </Link>
