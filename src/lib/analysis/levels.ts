@@ -5,7 +5,7 @@ import type { ComputedIndicators } from "./timeframe";
  * المستويات المهمة — مشتقة فقط من نقاط ارتكاز حقيقية في البيانات.
  * لا تُخترع أرقام: أي مستوى غير متوفر يُعاد null ويُعرض "غير متاح".
  */
-export function computeKeyLevels(c: ComputedIndicators | null, recommendation: Recommendation, insufficient: boolean): KeyLevels {
+export function computeKeyLevels(c: Pick<ComputedIndicators, "supports" | "resistances" | "atr14" | "price" | "timeframe" | "fib"> | null, recommendation: Recommendation, insufficient: boolean): KeyLevels {
   const empty: KeyLevels = {
     available: false,
     support1: null,

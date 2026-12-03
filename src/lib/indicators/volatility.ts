@@ -34,7 +34,7 @@ export function bollinger(closes: number[], period = 20, mult = 2): BollingerRes
   return { upper, middle, lower, bandwidth, percentB };
 }
 
-export function trueRange(candles: OHLCV[]): number[] {
+export function trueRange(candles: Pick<OHLCV, "high" | "low" | "close">[]): number[] {
   return candles.map((c, i) => {
     if (i === 0) return c.high - c.low;
     const pc = candles[i - 1].close;
@@ -43,7 +43,7 @@ export function trueRange(candles: OHLCV[]): number[] {
 }
 
 /** متوسط المدى الحقيقي ATR بطريقة Wilder */
-export function atr(candles: OHLCV[], period = 14): Series {
+export function atr(candles: Pick<OHLCV, "high" | "low" | "close">[], period = 14): Series {
   const out: Series = new Array(candles.length).fill(null);
   if (candles.length < period + 1) return out;
   const tr = trueRange(candles);
@@ -65,7 +65,7 @@ export interface AdxResult {
 }
 
 /** مؤشر متوسط الاتجاه ADX مع +DI و-DI (طريقة Wilder) */
-export function adx(candles: OHLCV[], period = 14): AdxResult {
+export function adx(candles: Pick<OHLCV, "high" | "low" | "close">[], period = 14): AdxResult {
   const n = candles.length;
   const adxOut: Series = new Array(n).fill(null);
   const plusOut: Series = new Array(n).fill(null);
