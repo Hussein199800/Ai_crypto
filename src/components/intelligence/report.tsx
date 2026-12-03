@@ -1,5 +1,5 @@
 import { ArrowUpLeft, FileDown } from "lucide-react";
-import { dateText, displayNumber, PLAN_METHOD, SHARIA_LABEL } from "@/lib/market-intelligence/format";
+import { dateText, displayNumber, PLAN_METHOD, predictionDetails, SHARIA_LABEL } from "@/lib/market-intelligence/format";
 import { REPORT_LABELS, type ArchiveItem, type Evidence, type MarketReport, type Opportunity } from "@/lib/market-intelligence/types";
 
 const panel = "min-w-0 rounded-3xl border border-border/70 bg-card px-5 py-5 sm:px-7";
@@ -71,7 +71,7 @@ export function ReportDisplay({ report, info, compact }: { report: MarketReport;
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl font-semibold">{REPORT_LABELS[report.kind]}</h2>
-          <p className="mt-1 text-sm text-muted-foreground"><bdi>{dateText(report.createdAt)}</bdi> · {info.origin === "telegram" ? "تيليجرام" : "الموقع"} · الفلترة الشرعية {report.shariaOnly ? "مفعلة" : "متوقفة"}</p>
+          <p className="mt-1 text-sm text-muted-foreground"><bdi>{dateText(report.createdAt)}</bdi> · {info.origin === "telegram" ? "تيليجرام" : "الموقع"}{report.kind !== "predictions" && ` · الفلترة الشرعية ${report.shariaOnly ? "مفعلة" : "متوقفة"}`}</p>
         </div>
         <a href={`/api/intelligence/${info.id}/pdf`} className="inline-flex items-center gap-2 rounded-full border bg-background px-4 py-2 text-sm font-medium hover:bg-muted">
           <FileDown aria-hidden="true" className="size-4" /> تنزيل PDF
@@ -96,10 +96,13 @@ export function ReportDisplay({ report, info, compact }: { report: MarketReport;
         <dl className="divide-y">
           {section.metrics.map((m) => <div className={compact ? "py-1.5" : "py-3"} key={m.key}>
             <div className="flex flex-wrap justify-between gap-x-3 text-sm">
-              <dt>{m.label}</dt>
+              <dt><bdi>{m.label}</bdi></dt>
               <dd className="font-medium"><bdi>{displayNumber(m.value)} {m.value !== null && m.unit}</bdi></dd>
             </div>
             {m.previous !== undefined && <p className="text-xs text-muted-foreground">السابق <bdi>{displayNumber(m.previous)}</bdi></p>}
+            {m.prediction && <ul className="my-1 grid grid-cols-1 gap-x-3 text-xs text-muted-foreground sm:grid-cols-2">
+              {predictionDetails(m.prediction).map(([label, value]) => <li key={label}>{label} <bdi>{value}</bdi></li>)}
+            </ul>}
             <Source info={m.evidence} />
             {m.note && <p className="text-xs text-muted-foreground">{m.note}</p>}
           </div>)}

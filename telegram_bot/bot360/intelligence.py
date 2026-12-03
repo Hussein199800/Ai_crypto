@@ -22,6 +22,8 @@ ACTIONS = {
     "/liquidity": "liquidity",
     "✦ أفضل الفرص": "opportunities",
     "/opportunities": "opportunities",
+    "◉ أسواق التنبؤ": "predictions",
+    "/predictions": "predictions",
     "⇄ قارن التقارير": "compare",
     "/compare": "compare",
 }

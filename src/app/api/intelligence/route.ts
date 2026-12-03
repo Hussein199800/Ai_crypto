@@ -38,6 +38,7 @@ export async function POST(req: Request) {
     const owner = bot ? "control-bot" : (await getViewer())?.id;
     if (!owner) throw new HttpError(401, "سجّل الدخول لإنشاء تقرير.");
     const { requestId, ...input } = payload.parse(await readJson(req));
+    if (input.kind === "predictions") input.shariaOnly = false;
     const limit = rateLimit(`intelligence:${owner}`, bot ? 12 : 6, 10 * 60_000);
     if (!limit.ok) throw new HttpError(429, "بلغت حد طلبات التحليل. حاول بعد دقائق.");
     const result = await generateArchived(input, bot ? "telegram" : "web", owner, requestId);

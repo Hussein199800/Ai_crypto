@@ -4,14 +4,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, ArrowLeft, ChartNoAxesCombined, Coins, Droplets, GitCompareArrows, Loader2, SlidersHorizontal } from "lucide-react";
+import { Activity, ArrowLeft, ChartNoAxesCombined, Coins, Droplets, GitCompareArrows, Loader2, Radio, SlidersHorizontal } from "lucide-react";
 import { apiGet, apiSend, ApiClientError, errorMessage } from "@/lib/client/fetcher";
 import type { compareReports } from "@/lib/market-intelligence/compare";
 import { dateText } from "@/lib/market-intelligence/format";
 import { REPORT_KINDS, REPORT_LABELS, type ArchiveItem, type MarketReport, type ReportKind } from "@/lib/market-intelligence/types";
 import { ReportDisplay } from "./report";
 
-const actions = { market: Activity, asset: Coins, liquidity: Droplets, opportunities: ChartNoAxesCombined };
+const actions = { market: Activity, asset: Coins, liquidity: Droplets, opportunities: ChartNoAxesCombined, predictions: Radio };
 const shell = "rounded-3xl border border-border/70 bg-card p-5 sm:p-6";
 const field = "h-11 min-w-0 rounded-xl border bg-background px-3 text-sm";
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium disabled:opacity-50";
@@ -86,7 +86,7 @@ export function IntelligenceWorkspace() {
   });
   const analysis = useMutation({
     mutationFn: (requestId: string) => apiSend<Archived>("/api/intelligence", "POST", {
-      kind, ...(kind === "asset" ? { query: query.trim() } : {}), requestId, shariaOnly,
+      kind, ...(kind === "asset" ? { query: query.trim() } : {}), requestId, shariaOnly: kind !== "predictions" && shariaOnly,
     }),
     onSuccess: (response) => {
       setRetryId(null);
@@ -123,7 +123,7 @@ export function IntelligenceWorkspace() {
       <form onSubmit={submit}>
         <fieldset disabled={analysis.isPending} className="space-y-4">
           <legend className="mb-3 text-lg font-semibold">تحليل جديد</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {REPORT_KINDS.map((key) => {
               const Icon = actions[key];
               return <button key={key} type="button" aria-pressed={kind === key}
@@ -143,10 +143,10 @@ export function IntelligenceWorkspace() {
               {analysis.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               {analysis.isPending ? "جارٍ تحديث المصادر" : retryId ? "أعد المحاولة" : "ابدأ التحليل"}
             </button>
-            <label className="flex items-center gap-2 text-sm">
+            {kind !== "predictions" && <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="size-4 accent-primary" checked={shariaOnly}
                 onChange={(e) => { setSharia(e.target.checked); changeInputs(); }} /> الفلترة الشرعية
-            </label>
+            </label>}
           </div>
         </fieldset>
         <p className="mt-3 text-xs text-muted-foreground">يُنشر التقرير في الأرشيف العام. قد يستغرق مسح السوق بضع دقائق.</p>

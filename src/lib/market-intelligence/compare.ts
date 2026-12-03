@@ -21,7 +21,8 @@ export function compareReports(left: Archived, right: Archived) {
   const before = new Map(b.sections.flatMap((s) => s.metrics).map((m) => [m.key, m]));
   const metrics = a.sections.flatMap((s) => s.metrics).flatMap((m) => {
     const prior = before.get(m.key);
-    if (!prior || !comparable(m.evidence, prior.evidence) || m.unit !== prior.unit || m.value === null || prior.value === null) return [];
+    if (!prior || !comparable(m.evidence, prior.evidence) || m.unit !== prior.unit || m.value === null || prior.value === null ||
+        m.prediction?.closesAt !== prior.prediction?.closesAt) return [];
     return [{ key: m.key, label: m.label, unit: m.unit, current: m.value, previous: prior.value,
       delta: m.value - prior.value, deltaUnit: m.unit === "%" ? "نقطة مئوية" : m.unit, currentSource: m.evidence, previousSource: prior.evidence }];
   });

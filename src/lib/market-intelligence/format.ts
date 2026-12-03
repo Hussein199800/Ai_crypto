@@ -1,4 +1,4 @@
-import { REPORT_LABELS, type Evidence, type MarketReport } from "./types";
+import { REPORT_LABELS, type Evidence, type MarketReport, type PredictionQuote } from "./types";
 
 const number = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 7 });
 export const displayNumber = (value: number | null | undefined) => value == null ? "غير متاح" : number.format(value);
@@ -14,26 +14,43 @@ export const SHARIA_LABEL = {
   approved: "مراجعة سارية تجيز الإدراج", excluded: "مستبعد في سجل المراجعات", unreviewed: "مراجعة سارية غير متاحة",
 };
 
+export function predictionDetails(quote: PredictionQuote): [string, string][] {
+  return [
+    ["إغلاق العقد", dateText(quote.closesAt)],
+    ["أفضل طلب شراء «نعم»", `${displayNumber(quote.yesBidPct)}%`],
+    ["أفضل عرض بيع «نعم»", `${displayNumber(quote.yesAskPct)}%`],
+    ["الفارق", `${displayNumber(quote.yesAskPct - quote.yesBidPct)} نقطة مئوية`],
+    ["حجم 24 ساعة", `${displayNumber(quote.volume24h)} ${quote.volumeUnit}`],
+    ["السيولة المنشورة", quote.liquidityUsd === null ? "غير متاحة" : `${displayNumber(quote.liquidityUsd)} USD`],
+  ];
+}
+
+export function sourceIndex() {
+  const sources: Evidence[] = [];
+  const numbers = new Map<string, number>();
+  return {
+    sources,
+    add(source: Evidence) {
+      const key = JSON.stringify([source.provider, source.url, source.observedAt, source.fetchedAt, Boolean(source.stale)]);
+      const index = numbers.get(key);
+      if (index !== undefined) return index;
+      sources.push(source);
+      numbers.set(key, sources.length);
+      return sources.length;
+    },
+  };
+}
+
 export function reportText(report: MarketReport) {
   const { coverage, sections, assets, news } = report;
   const lines = [
     `CryptoScope AI | ${REPORT_LABELS[report.kind]}`,
     dateText(report.createdAt),
     `الحكم النهائي · ${report.verdict}`,
-    `الفلترة الشرعية · ${report.shariaOnly ? "مفعلة" : "متوقفة"}`,
+    ...(report.kind === "predictions" ? [] : [`الفلترة الشرعية · ${report.shariaOnly ? "مفعلة" : "متوقفة"}`]),
   ];
-  const sources: Evidence[] = [];
-  const index = new Map<string, number>();
-  function cite(src: Evidence) {
-    const key = JSON.stringify(src);
-    let n = index.get(key);
-    if (n === undefined) {
-      sources.push(src);
-      n = sources.length;
-      index.set(key, n);
-    }
-    return `[${n}]`;
-  }
+  const { sources, add } = sourceIndex();
+  const cite = (src: Evidence) => `[${add(src)}]`;
   if (coverage) lines.push("", "تغطية المسح",
     `${coverage.listed} مدرجاً · ${coverage.eligible} مؤهلاً · ${coverage.shortlisted} مرشحاً · ${coverage.assessed} بتغطية 22 معياراً أو أكثر ${cite(coverage.provider)}`,
     coverage.note);
@@ -42,6 +59,7 @@ export function reportText(report: MarketReport) {
     for (const m of section.metrics) {
       const current = m.value === null ? "غير متاح" : [displayNumber(m.value), m.unit].filter(Boolean).join(" ");
       lines.push(`${m.label} · ${current}${m.previous === undefined ? "" : ` · السابق ${displayNumber(m.previous)}`} ${cite(m.evidence)}${m.note ? ` · ${m.note}` : ""}`);
+      if (m.prediction) lines.push(predictionDetails(m.prediction).map(([label, value]) => `${label} ${value}`).join(" · "));
     }
   }
   if (report.kind === "asset" || report.kind === "market") {

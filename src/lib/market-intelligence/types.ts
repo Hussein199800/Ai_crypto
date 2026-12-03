@@ -1,4 +1,4 @@
-export const REPORT_KINDS = ["market", "asset", "liquidity", "opportunities"] as const;
+export const REPORT_KINDS = ["market", "asset", "liquidity", "opportunities", "predictions"] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
 export const REPORT_LABELS: Record<ReportKind, string> = {
@@ -6,6 +6,7 @@ export const REPORT_LABELS: Record<ReportKind, string> = {
   asset: "تحليل عملة",
   liquidity: "تحليل السيولة",
   opportunities: "أفضل الفرص",
+  predictions: "أسواق التنبؤ",
 };
 
 export interface Evidence {
@@ -16,6 +17,15 @@ export interface Evidence {
   stale?: boolean;
 }
 
+export interface PredictionQuote {
+  closesAt: string;
+  yesBidPct: number;
+  yesAskPct: number;
+  volume24h: number;
+  volumeUnit: "USD" | "عقد";
+  liquidityUsd: number | null;
+}
+
 export interface Metric {
   key: string;
   label: string;
@@ -24,6 +34,7 @@ export interface Metric {
   previous?: number;
   evidence: Evidence;
   note?: string;
+  prediction?: PredictionQuote;
 }
 
 export interface Section {

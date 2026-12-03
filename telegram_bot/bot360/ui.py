@@ -11,7 +11,8 @@ from .providers import PROVIDERS, has_key
 MAIN_MENU = [
     [Button.text("🌐 تحليل السوق", resize=True), Button.text("🪙 تحليل عملة")],
     [Button.text("💧 السيولة"), Button.text("✦ أفضل الفرص")],
-    [Button.text("⇄ قارن التقارير"), Button.text("✓ الفلترة الشرعية")],
+    [Button.text("◉ أسواق التنبؤ"), Button.text("⇄ قارن التقارير")],
+    [Button.text("✓ الفلترة الشرعية")],
     [Button.text("📊 تحليل", resize=True), Button.text("⭐ المراقبة")],
     [Button.text("🔔 التنبيهات"), Button.text("💼 صفقاتي")],
     [Button.text("⏰ التذكيرات والجدولة"), Button.text("📜 السجل")],
@@ -25,6 +26,7 @@ HELP = """📖 الأوامر
 • حلل السوق أو /market — تقرير جديد ونص وملف PDF في أرشيف الموقع
 • /coin BTC أو «حلل عملة bitcoin» — تحليل عملة من المحرك
 • /liquidity و /opportunities — السيولة وأفضل الفرص
+• /predictions — أسعار عقود نعم المنشورة في أسواق التنبؤ
 • /compare — يقارن أحدث تقريرين للسوق بالفلترة نفسها، أو استخدم معرّفين من الأرشيف
 • /sharia — تبديل الفلترة الشرعية
 

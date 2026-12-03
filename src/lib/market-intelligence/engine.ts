@@ -2,6 +2,7 @@ import { HttpError } from "@/lib/errors";
 import type { MarketDataProvider } from "@/types/market";
 import { dominance, headlines, liquidity, macro, onChain, protocolFundamentals } from "./context";
 import { etfs, futures, liquidations, options } from "./derivatives";
+import { PREDICTION_NOTE, predictionMarkets } from "./predictions";
 import { mapLimit, metric } from "./observations";
 import { evaluateAsset, MIN_MARKET_CAP, MIN_VOLUME, RESULT_LIMIT, SHORTLIST_SIZE, snapshotCriteria, total } from "./ranking";
 import { loadShariaReviews, shariaStatus } from "./sharia";
@@ -55,8 +56,8 @@ export async function analyseMarket(provider: MarketDataProvider, input: Analysi
   const scan = kind === "market" || kind === "opportunities";
   const market = kind === "market";
   const coin = kind === "asset";
-  const [sections, news, protocols, reviews, universe, exclusions, selected, btcFallback] = await Promise.all([
-    Promise.all([
+  const [sections, news, protocols, reviews, universe, exclusions, selected, btcFallback, predictions] = await Promise.all([
+    kind === "predictions" ? Promise.resolve<Section[]>([]) : Promise.all([
       dominance(provider), liquidity(provider), macro(),
       ...(kind === "liquidity" || market ? [etfs(), futures(), liquidations(), options()] : []),
       ...(market || coin ? [onChain()] : []),
@@ -68,6 +69,7 @@ export async function analyseMarket(provider: MarketDataProvider, input: Analysi
     scan ? excludedCategories() : Promise.resolve(null),
     coin && query ? resolveAsset(query).catch(() => { throw new HttpError(503, "تعذر الوصول إلى بحث CoinGecko حالياً"); }) : Promise.resolve(null),
     coin ? resolveAsset("bitcoin").then((r) => r.asset).catch(() => null) : Promise.resolve(null),
+    market || kind === "predictions" ? predictionMarkets() : Promise.resolve([]),
   ]);
   const btc = universe?.assets.find((a) => a.id === "bitcoin") ?? btcFallback ?? undefined;
   const assets: Opportunity[] = [];
@@ -132,9 +134,15 @@ export async function analyseMarket(provider: MarketDataProvider, input: Analysi
       ].filter(Boolean).join(" "),
     };
   }
+  sections.push(...predictions);
+  const verdict = kind === "predictions"
+    ? predictions.some((section) => section.metrics.some((m) => m.prediction))
+      ? PREDICTION_NOTE
+      : "لم تتوفر عقود بتسعير صالح ضمن العينة الحالية."
+    : conclude(kind, sections, assets, coverage);
   const newsData = news ?? { news: [], newsStatus: "الأخبار ضمن تقارير السوق والعملات.", newsEvidence: { provider: "CryptoPanic", url: "https://cryptopanic.com/", observedAt: null, fetchedAt: null } };
   return {
     version: 1, createdAt: new Date().toISOString(), kind, query: query ?? null,
-    shariaOnly, sections, assets, coverage, verdict: conclude(kind, sections, assets, coverage), ...newsData,
+    shariaOnly, sections, assets, coverage, verdict, ...newsData,
   };
 }
