@@ -51,6 +51,11 @@ async function handle(method: string, url: string, body?: unknown): Promise<unkn
   const q = Object.fromEntries(u.searchParams.entries());
   const seg = path.split("/").filter(Boolean); // ["api", ...]
 
+  if (seg[1] === "intelligence") {
+    const { localIntelligence } = await import("./intelligence");
+    return localIntelligence(method, u, body, getProvider());
+  }
+
   if (method === "GET" && path === "/api/market/overview") {
     return buildDashboardData(getProvider(), async (symbols) => scoresFor(symbols));
   }

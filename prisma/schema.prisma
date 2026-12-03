@@ -309,3 +309,18 @@ model DataProviderLog {
   @@index([provider, createdAt])
   @@index([createdAt])
 }
+
+model MarketIntelligenceReport {
+  id         String   @id @default(cuid())
+  requestKey String   @unique
+  origin     String
+  kind       String
+  query      String?
+  shariaOnly Boolean
+  verdict    String
+  data       Json
+  createdAt  DateTime @default(now())
+
+  @@index([kind, shariaOnly, createdAt])
+  @@index([createdAt, id])
+}

@@ -17,6 +17,7 @@ const schema = z.object({
   BINANCE_BASE_URL: z.string().url().default("https://data-api.binance.vision"),
   TRADINGVIEW_API_KEY: z.string().optional(),
   CRYPTOPANIC_API_KEY: z.string().optional(),
+  CRYPTOPANIC_API_PLAN: z.enum(["developer", "growth", "enterprise", "legacy"]).optional(),
   CRON_SECRET: z.string().optional(),
   DATA_MODE: z.enum(["live", "mock"]).default("live"),
   GOOGLE_CLIENT_ID: z.string().optional(),
