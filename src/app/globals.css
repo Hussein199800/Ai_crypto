@@ -6,25 +6,35 @@
   :root {
     /* الوضع الفاتح */
     --background: 244 22% 97%;
-    --foreground: 170 40% 10%;
+    --foreground: 245 35% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 170 40% 10%;
+    --card-foreground: 245 35% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 170 40% 10%;
+    --popover-foreground: 245 35% 11%;
     --primary: 248 55% 43%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 165 20% 92%;
-    --secondary-foreground: 170 40% 12%;
+    --secondary: 245 20% 92%;
+    --secondary-foreground: 245 35% 13%;
     --muted: 242 20% 94%;
-    --muted-foreground: 168 10% 38%;
-    --accent: 165 22% 90%;
-    --accent-foreground: 170 40% 12%;
+    --muted-foreground: 245 12% 38%;
+    --accent: 245 25% 91%;
+    --accent-foreground: 245 35% 13%;
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
     --border: 239 16% 85%;
     --input: 239 16% 85%;
     --ring: 247 79% 63%;
     --radius: 0.75rem;
+  /* ألوان المفاهيم — الفاتح */
+--c-macro: 248 55% 43%;
+--c-liquidity: 199 90% 30%;
+--c-technical: 172 80% 24%;
+--c-structure: 285 65% 43%;
+--c-prediction: 328 70% 42%;
+--c-risk: 38 92% 29%;
+--c-opportunity: 84 75% 25%;
+--c-positive: 142 71% 26%;
+--c-negative: 0 72% 45%;
   }
 
   .dark {
@@ -37,17 +47,27 @@
     --popover-foreground: 240 24% 95%;
     --primary: 246 90% 82%;
     --primary-foreground: 243 28% 10%;
-    --secondary: 169 48% 13.5%;
+    --secondary: 245 20% 16%;
     --secondary-foreground: 240 24% 95%;
     --muted: 237 15% 16%;
     --muted-foreground: 237 12% 72%;
     --accent: 244 23% 19%;
     --accent-foreground: 240 24% 95%;
-    --destructive: 0 84% 60.2%;
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
     --border: 236 13% 23%;
     --input: 236 13% 23%;
     --ring: 246 90% 82%;
+  /* ألوان المفاهيم — الداكن */
+--c-macro: 246 90% 82%;
+--c-liquidity: 199 90% 62%;
+--c-technical: 172 80% 56%;
+--c-structure: 285 65% 74%;
+--c-prediction: 328 70% 70%;
+--c-risk: 38 92% 60%;
+--c-opportunity: 84 75% 55%;
+--c-positive: 142 71% 52%;
+--c-negative: 0 72% 66%;
   }
 
   * {
@@ -96,7 +116,7 @@
   html,
   body {
     background: #ffffff !important;
-    color: #0b1f1b !important;
+    color: #14142b !important;
   }
   /* الطباعة دائمًا بألوان فاتحة لتوفير الحبر ووضوح القراءة */
   .dark {
