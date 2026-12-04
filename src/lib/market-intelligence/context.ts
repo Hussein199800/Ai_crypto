@@ -60,7 +60,7 @@ export async function macro(): Promise<Section> {
     const source = evidence("FRED", link, timestamp(mostRecent.date), new Date().toISOString(), days * DAY);
     if (id === "CPIAUCSL") {
       const past = rows.find((r) => Number(r.date.slice(0, 4)) === Number(mostRecent.date.slice(0, 4)) - 1 && r.date.slice(4, 7) === mostRecent.date.slice(4, 7));
-      return metric(id, label, unit, change(mostRecent.value, past?.value), source, "التغير عن الشهر نفسه من العام السابق في السلسلة المعدّلة موسمياً");
+      return metric(id, label, unit, change(mostRecent.value, past?.value), source, past ? "التغير عن الشهر نفسه من العام السابق في السلسلة المعدّلة موسمياً" : "لم ينشر المصدر قيمة للشهر المقابل من العام السابق ضمن السلسلة. تعذّر حساب التغير السنوي.");
     }
     const note = id === "DTWEXBGS" ? "سلسلة الدولار الواسع من FRED. قراءة ICE DXY غير متاحة من هذا المصدر." : undefined;
     return metric(id, label, unit, mostRecent.value, source, note, prior?.value);

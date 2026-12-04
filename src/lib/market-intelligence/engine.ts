@@ -57,6 +57,7 @@ interface AnalysisSources {
   publishedNews?: () => Promise<{ items: Headline[]; sources: FeedStatus[] }>;
   publicStatements?: () => Promise<{ items: Headline[]; status: FeedStatus }[]>;
   bitcoinActivity?: () => Promise<Section>;
+  publishedSections?: Section[];
   browser?: boolean;
 }
 
@@ -65,10 +66,14 @@ export async function analyseMarket(provider: MarketDataProvider, input: Analysi
   const scan = kind === "market" || kind === "opportunities";
   const market = kind === "market";
   const coin = kind === "asset";
+  function publishedOrLive(key: string, live: () => Promise<Section>) {
+    const section = sources.publishedSections?.find(s => s.key === key && s.metrics.some(m => m.value !== null && !m.evidence.stale));
+    return section ?? live();
+  }
   const [sections, news, protocols, reviews, universe, exclusions, selected, btcFallback, predictions, statements, activity] = await Promise.all([
     kind === "predictions" ? Promise.resolve<Section[]>([]) : Promise.all([
-      macro(), liquidity(provider),
-      ...(kind === "liquidity" || market ? [etfs(), futures(), liquidations(), options()] : []),
+      publishedOrLive("macro", macro), liquidity(provider),
+      ...(kind === "liquidity" || market ? [publishedOrLive("etf", etfs), futures(), publishedOrLive("liquidations", liquidations), options()] : []),
       dominance(provider),
       ...(market || coin ? [onChain()] : []),
     ]),

@@ -5,6 +5,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main, master, ccr-3a885637-eow3xk]
+  schedule:
+    - cron: "23 7,19 * * *"
   workflow_dispatch:
 
 permissions:
@@ -35,6 +37,12 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Collect dated readings for Pages
+        run: npx --no-install tsx scripts/pages-readings.ts
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          COINGLASS_API_KEY: ${{ secrets.COINGLASS_API_KEY }}
 
       - name: Build static site
         run: npm run build:pages
