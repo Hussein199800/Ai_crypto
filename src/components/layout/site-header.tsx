@@ -13,6 +13,7 @@ import { STATIC_MODE } from "@/lib/static-mode";
 
 const NAV = [
   { href: "/", label: "الرئيسية" },
+  ...(!STATIC_MODE ? [{ href: "/intelligence", label: "تحليل السوق" }] : []),
   { href: "/reports", label: "التقارير" },
   { href: "/tools", label: "الأدوات" },
   { href: "/charts", label: "الرسوم البيانية" },
@@ -28,7 +29,7 @@ export function SiteHeader() {
     <header className="no-print sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="container flex h-14 items-center gap-4">
         <Logo />
-        <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="التنقل الرئيسي">
+        <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -43,20 +44,20 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="ms-auto flex items-center gap-1 md:ms-0">
+        <div className="ms-auto flex items-center gap-1 lg:ms-0">
           <ThemeToggle />
           {!STATIC_MODE && (
             <div className="hidden sm:block">
               <UserMenu />
             </div>
           )}
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen((o) => !o)} aria-label="القائمة" aria-expanded={open}>
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="القائمة" aria-expanded={open}>
             {open ? <X /> : <Menu />}
           </Button>
         </div>
       </div>
       {open && (
-        <nav className="border-t md:hidden" aria-label="التنقل على الهاتف">
+        <nav className="border-t lg:hidden" aria-label="التنقل على الهاتف">
           <div className="container flex flex-col gap-1 py-3">
             {NAV.map((n) => (
               <Link

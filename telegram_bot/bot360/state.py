@@ -15,6 +15,7 @@ FILE = Path(__file__).resolve().parent.parent / "state.json"
 
 DEFAULTS: dict = {
     "providers": {"Claude": True, "Gemini": True, "ChatGPT": True},
+    "market_sharia": False,
     "tools_off": [],  # BOT 360 buttons the user switched off
     "sources": {"bot360": True, "webapp": True, "technicals": True, "fundamentals": True, "market": True, "channels": True},
     "notify": {

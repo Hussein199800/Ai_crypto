@@ -17,6 +17,7 @@ from telethon import TelegramClient, events
 from . import channels, config, journal, news, state, ui
 from .collector import Collector
 from .engine import Result, analyse
+from .intelligence import ACTIONS, IntelligenceClient, IntelligenceError, respond_with_analysis
 from .price import spot_price, spot_prices
 from .scheduler import Scheduler
 
@@ -112,7 +113,22 @@ async def main() -> None:
             body, buttons = view
             await event.respond(body, buttons=buttons)
 
-        if text in ("/start", "❓ المساعدة", "/help"):
+        action = ACTIONS.get(text) or ACTIONS.get(cmd)
+        if cmd == "/coin" or text.startswith("حلل عملة "):
+            action = "asset"
+            rest = text.removeprefix("حلل عملة ").strip() if text.startswith("حلل عملة ") else rest
+        if action:
+            try:
+                await respond_with_analysis(event, IntelligenceClient.from_env(), action, rest if action in {"asset", "compare"} else "", st["market_sharia"])
+            except IntelligenceError as error:
+                await event.respond(str(error), parse_mode=None)
+        elif text == "🪙 تحليل عملة":
+            await event.respond("أرسل /coin BTC أو «حلل عملة bitcoin».")
+        elif text in ("✓ الفلترة الشرعية", "/sharia"):
+            st["market_sharia"] = not st["market_sharia"]
+            state.save()
+            await event.respond("الفلترة الشرعية مفعلة." if st["market_sharia"] else "الفلترة الشرعية متوقفة.")
+        elif text in ("/start", "❓ المساعدة", "/help"):
             await event.respond(ui.HELP, buttons=ui.MAIN_MENU)
         elif text in ("⚙️ الإعدادات", "/settings"):
             await show(ui.settings_main())

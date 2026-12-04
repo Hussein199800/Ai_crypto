@@ -9,7 +9,7 @@ export interface Pivot {
 }
 
 /** القمم والقيعان المحلية (Swing Highs / Lows) */
-export function swingPoints(candles: OHLCV[], left = 3, right = 3): Pivot[] {
+export function swingPoints(candles: Pick<OHLCV, "time" | "high" | "low">[], left = 3, right = 3): Pivot[] {
   const pivots: Pivot[] = [];
   for (let i = left; i < candles.length - right; i++) {
     const c = candles[i];
@@ -38,7 +38,7 @@ export interface LevelZone {
  * لا تُخترع مستويات: إذا لم توجد نقاط ارتكاز كافية تُعاد قوائم فارغة.
  */
 export function supportResistance(
-  candles: OHLCV[],
+  candles: Pick<OHLCV, "time" | "high" | "low">[],
   currentPrice: number,
   opts: { lookback?: number; tolerancePct?: number } = {},
 ): { supports: LevelZone[]; resistances: LevelZone[] } {
