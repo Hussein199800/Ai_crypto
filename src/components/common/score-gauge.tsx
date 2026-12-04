@@ -15,11 +15,11 @@ export function ScoreGauge({ value, label, size = 180, className }: { value: num
     return `M ${cx + r * Math.cos(a1)} ${cy - r * Math.sin(a1)} A ${r} ${r} 0 0 1 ${cx + r * Math.cos(a2)} ${cy - r * Math.sin(a2)}`;
   };
   const segments: [number, number, string][] = [
-    [0, 29, "#EF4444"],
-    [30, 44, "#F97316"],
-    [45, 64, "#F59E0B"],
-    [65, 79, "#84CC16"],
-    [80, 100, "#22C55E"],
+    [0, 29, "hsl(var(--c-negative))"],
+    [30, 44, "hsl(var(--c-risk))"],
+    [45, 64, "hsl(var(--c-risk))"],
+    [65, 79, "hsl(var(--c-opportunity))"],
+    [80, 100, "hsl(var(--c-positive))"],
   ];
   return (
     <figure className={cn("flex flex-col items-center", className)} style={{ width: size }}>
@@ -44,7 +44,7 @@ export function ConfidenceRing({ value, size = 96, label = "الثقة" }: { val
   const v = Math.max(0, Math.min(100, value));
   const r = 40;
   const c = 2 * Math.PI * r;
-  const color = v >= 65 ? "#22C55E" : v >= 40 ? "#F59E0B" : "#EF4444";
+  const color = v >= 65 ? "hsl(var(--c-positive))" : v >= 40 ? "hsl(var(--c-risk))" : "hsl(var(--c-negative))";
   return (
     <figure className="flex flex-col items-center gap-1" style={{ width: size }}>
       <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`${label}: ${Math.round(v)}%`}>

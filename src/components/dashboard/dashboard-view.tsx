@@ -146,10 +146,10 @@ function MarketShares({ data, loading }: { data?: DashboardData; loading: boolea
     {covered ? <>
       <div className="my-4 flex flex-wrap items-center justify-around gap-4">
         <div aria-hidden="true" className="grid size-28 shrink-0 place-items-center rounded-full" style={{
-          background: `conic-gradient(from -90deg, #a298ff 0 ${btc}%, #f6b588 ${btc}% ${btc + usdt}%, #5085a1 ${btc + usdt}% 100%)`,
+          background: `conic-gradient(from -90deg, hsl(var(--c-structure)) 0 ${btc}%, hsl(var(--c-risk)) ${btc}% ${btc + usdt}%, hsl(var(--c-liquidity)) ${btc + usdt}% 100%)`,
         }}><div className="size-20 rounded-full bg-card" /></div>
         <dl className="grid flex-1 gap-2 text-sm">
-          {([["بيتكوين", btc, "#a298ff"], ["تيثر", usdt, "#f6b588"], ["بقية السوق", 100 - btc - usdt, "#5085a1"]] as const).map(([label, percent, color]) =>
+          {([["بيتكوين", btc, "hsl(var(--c-structure))"], ["تيثر", usdt, "hsl(var(--c-risk))"], ["بقية السوق", 100 - btc - usdt, "hsl(var(--c-liquidity))"]] as const).map(([label, percent, color]) =>
             <div key={label} className="flex items-center justify-between gap-3">
               <dt className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ backgroundColor: color }} />{label}</dt>
               <dd className="num">{formatNumber(percent, 2)}%</dd>

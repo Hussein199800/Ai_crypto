@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useTheme } from "next-themes";
+import { useChartPalette } from "@/hooks/use-chart-palette";
 import {
   AreaSeries,
   CandlestickSeries,
@@ -38,22 +38,22 @@ type ChartKind = "candles" | "line" | "area";
 type Overlay = "ema20" | "ema50" | "ema200" | "sma20" | "sma50" | "bb" | "sr";
 type Pane = "volume" | "rsi" | "macd" | "obv";
 
-const OVERLAYS: { key: Overlay; label: string; color: string }[] = [
-  { key: "ema20", label: "EMA 20", color: "#38BDF8" },
-  { key: "ema50", label: "EMA 50", color: "#F59E0B" },
-  { key: "ema200", label: "EMA 200", color: "#A78BFA" },
-  { key: "sma20", label: "SMA 20", color: "#F472B6" },
-  { key: "sma50", label: "SMA 50", color: "#FB923C" },
-  { key: "bb", label: "Bollinger", color: "#94A3B8" },
-  { key: "sr", label: "دعم/مقاومة آلي", color: "#22C55E" },
-];
+const OVERLAYS: { key: Overlay; label: string; color: keyof ReturnType<typeof useChartPalette> }[] = [
+  { key: "ema20", label: "EMA 20", color: "liquidity" },
+  { key: "ema50", label: "EMA 50", color: "risk" },
+  { key: "ema200", label: "EMA 200", color: "structure" },
+  { key: "sma20", label: "SMA 20", color: "prediction" },
+  { key: "sma50", label: "SMA 50", color: "opportunity" },
+  { key: "bb", label: "Bollinger", color: "text" },
+  { key: "sr", label: "دعم/مقاومة آلي", color: "positive" },
+] as const;
 const PANES: { key: Pane; label: string }[] = [
   { key: "volume", label: "الحجم Volume" },
   { key: "rsi", label: "RSI" },
   { key: "macd", label: "MACD" },
   { key: "obv", label: "OBV" },
-];
-const COMPARE_COLORS = ["#22C55E", "#38BDF8", "#F59E0B", "#A78BFA", "#F472B6"];
+] as const;
+const COMPARE_COLORS = ["positive", "liquidity", "risk", "structure", "prediction"] as const;
 
 const toTime = (ms: number) => Math.floor(ms / 1000) as UTCTimestamp;
 
@@ -76,7 +76,7 @@ export function ChartWorkspace() {
   const [compare, setCompare] = useState<string[]>([]);
   const [drawMode, setDrawMode] = useState(false);
   const [userLines, setUserLines] = useState<number[]>([]);
-  const { resolvedTheme } = useTheme();
+  const palette = useChartPalette();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -105,7 +105,7 @@ export function ChartWorkspace() {
     setter(n);
   };
 
-  const dark = resolvedTheme !== "light";
+
   const compareKey = compareData.map((d) => `${d.symbol}:${d.candles.length}`).join("|");
 
   useEffect(() => {
@@ -113,8 +113,8 @@ export function ChartWorkspace() {
     const data = main.data;
     if (!el || !data || data.candles.length === 0) return;
 
-    const text = dark ? "#8FA9A3" : "#3d5a54";
-    const grid = dark ? "rgba(143,169,163,0.08)" : "rgba(0,0,0,0.06)";
+    const text = palette.text;
+    const grid = palette.grid;
     const chart = createChart(el, {
       autoSize: true,
       layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: text, fontFamily: "JetBrains Mono, monospace", panes: { separatorColor: grid } },
@@ -141,20 +141,20 @@ export function ChartWorkspace() {
         const cs = d.candles.filter((c) => c.time >= start);
         if (cs.length === 0) return;
         const base = cs[0].close;
-        const s = chart.addSeries(LineSeries, { color: COMPARE_COLORS[i % COMPARE_COLORS.length], lineWidth: 2, title: d.display, priceLineVisible: false, priceFormat: pctFormat });
+        const s = chart.addSeries(LineSeries, { color: palette[COMPARE_COLORS[i % COMPARE_COLORS.length]], lineWidth: 2, title: d.display, priceLineVisible: false, priceFormat: pctFormat });
         s.setData(cs.map((c) => ({ time: toTime(c.time), value: ((c.close - base) / base) * 100 })));
         if (i === 0) mainSeries = s;
       });
       mainSeries ??= chart.addSeries(LineSeries, {});
     } else {
       if (kind === "candles") {
-        mainSeries = chart.addSeries(CandlestickSeries, { priceFormat, upColor: "#22C55E", downColor: "#EF4444", borderVisible: false, wickUpColor: "#22C55E", wickDownColor: "#EF4444" });
+        mainSeries = chart.addSeries(CandlestickSeries, { priceFormat, upColor: palette.positive, downColor: palette.negative, borderVisible: false, wickUpColor: palette.positive, wickDownColor: palette.negative });
         mainSeries.setData(data.candles.map((c) => ({ time: toTime(c.time), open: c.open, high: c.high, low: c.low, close: c.close })));
       } else if (kind === "line") {
-        mainSeries = chart.addSeries(LineSeries, { priceFormat, color: "#22C55E", lineWidth: 2 });
+        mainSeries = chart.addSeries(LineSeries, { priceFormat, color: palette.positive, lineWidth: 2 });
         mainSeries.setData(data.candles.map((c) => ({ time: toTime(c.time), value: c.close })));
       } else {
-        mainSeries = chart.addSeries(AreaSeries, { priceFormat, lineColor: "#22C55E", topColor: "rgba(34,197,94,0.35)", bottomColor: "rgba(34,197,94,0)", lineWidth: 2 });
+        mainSeries = chart.addSeries(AreaSeries, { priceFormat, lineColor: palette.positive, topColor: palette.positive, bottomColor: "rgba(34,197,94,0)", lineWidth: 2 });
         mainSeries.setData(data.candles.map((c) => ({ time: toTime(c.time), value: c.close })));
       }
       const ind = data.indicators;
@@ -162,48 +162,48 @@ export function ChartWorkspace() {
         const s = chart.addSeries(LineSeries, { priceFormat, color, lineWidth: 1, title, priceLineVisible: false, lastValueVisible: false, lineStyle: style, crosshairMarkerVisible: false });
         s.setData(lineData(times, values));
       };
-      if (overlays.has("ema20")) addLine(ind.ema20, "#38BDF8", "EMA20");
-      if (overlays.has("ema50")) addLine(ind.ema50, "#F59E0B", "EMA50");
-      if (overlays.has("ema200")) addLine(ind.ema200, "#A78BFA", "EMA200");
-      if (overlays.has("sma20")) addLine(ind.sma20, "#F472B6", "SMA20");
-      if (overlays.has("sma50")) addLine(ind.sma50, "#FB923C", "SMA50");
+      if (overlays.has("ema20")) addLine(ind.ema20, palette.liquidity, "EMA20");
+      if (overlays.has("ema50")) addLine(ind.ema50, palette.risk, "EMA50");
+      if (overlays.has("ema200")) addLine(ind.ema200, palette.structure, "EMA200");
+      if (overlays.has("sma20")) addLine(ind.sma20, palette.prediction, "SMA20");
+      if (overlays.has("sma50")) addLine(ind.sma50, palette.opportunity, "SMA50");
       if (overlays.has("bb")) {
-        addLine(ind.bbUpper, "#94A3B8", "BB+", LineStyle.Dotted);
-        addLine(ind.bbLower, "#94A3B8", "BB-", LineStyle.Dotted);
+        addLine(ind.bbUpper, palette.text, "BB+", LineStyle.Dotted);
+        addLine(ind.bbLower, palette.text, "BB-", LineStyle.Dotted);
       }
       if (overlays.has("sr")) {
-        data.levels.supports.slice(0, 2).forEach((p, i) => mainSeries.createPriceLine({ price: p, color: "#22C55E", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `S${i + 1}` }));
-        data.levels.resistances.slice(0, 2).forEach((p, i) => mainSeries.createPriceLine({ price: p, color: "#EF4444", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `R${i + 1}` }));
+        data.levels.supports.slice(0, 2).forEach((p, i) => mainSeries.createPriceLine({ price: p, color: palette.positive, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `S${i + 1}` }));
+        data.levels.resistances.slice(0, 2).forEach((p, i) => mainSeries.createPriceLine({ price: p, color: palette.negative, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `R${i + 1}` }));
       }
-      userLines.forEach((p) => mainSeries.createPriceLine({ price: p, color: "#38BDF8", lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: "خط" }));
+      userLines.forEach((p) => mainSeries.createPriceLine({ price: p, color: palette.liquidity, lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: "خط" }));
 
       // المؤشرات أسفل الرسم في أجزاء مستقلة
       let paneIndex = 1;
       if (panes.has("volume") && data.hasVolume) {
         const v = chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, title: "Volume", priceLineVisible: false }, paneIndex);
-        v.setData(data.candles.map((c) => ({ time: toTime(c.time), value: c.volume, color: c.close >= c.open ? "rgba(34,197,94,0.5)" : "rgba(239,68,68,0.5)" })));
-        const vma = chart.addSeries(LineSeries, { color: "#F59E0B", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, paneIndex);
+        v.setData(data.candles.map((c) => ({ time: toTime(c.time), value: c.volume, color: c.close >= c.open ? palette.positive : palette.negative })));
+        const vma = chart.addSeries(LineSeries, { color: palette.risk, lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, paneIndex);
         vma.setData(lineData(times, ind.volumeMA20));
         paneIndex++;
       }
       if (panes.has("rsi")) {
-        const r = chart.addSeries(LineSeries, { color: "#38BDF8", lineWidth: 1, title: "RSI 14", priceLineVisible: false }, paneIndex);
+        const r = chart.addSeries(LineSeries, { color: palette.liquidity, lineWidth: 1, title: "RSI 14", priceLineVisible: false }, paneIndex);
         r.setData(lineData(times, ind.rsi14));
-        r.createPriceLine({ price: 70, color: "#EF4444", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: "" });
-        r.createPriceLine({ price: 30, color: "#22C55E", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: "" });
+        r.createPriceLine({ price: 70, color: palette.negative, lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: "" });
+        r.createPriceLine({ price: 30, color: palette.positive, lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: "" });
         paneIndex++;
       }
       if (panes.has("macd")) {
         const h = chart.addSeries(HistogramSeries, { title: "Hist", priceLineVisible: false }, paneIndex);
         h.setData(
-          ind.macdHist.flatMap((v, i) => (v == null ? [] : [{ time: toTime(times[i]), value: v, color: v >= 0 ? "rgba(34,197,94,0.6)" : "rgba(239,68,68,0.6)" }])),
+          ind.macdHist.flatMap((v, i) => (v == null ? [] : [{ time: toTime(times[i]), value: v, color: v >= 0 ? palette.positive : palette.negative }])),
         );
-        chart.addSeries(LineSeries, { color: "#38BDF8", lineWidth: 1, title: "MACD", priceLineVisible: false }, paneIndex).setData(lineData(times, ind.macd));
-        chart.addSeries(LineSeries, { color: "#F59E0B", lineWidth: 1, title: "Signal", priceLineVisible: false }, paneIndex).setData(lineData(times, ind.macdSignal));
+        chart.addSeries(LineSeries, { color: palette.liquidity, lineWidth: 1, title: "MACD", priceLineVisible: false }, paneIndex).setData(lineData(times, ind.macd));
+        chart.addSeries(LineSeries, { color: palette.risk, lineWidth: 1, title: "Signal", priceLineVisible: false }, paneIndex).setData(lineData(times, ind.macdSignal));
         paneIndex++;
       }
       if (panes.has("obv") && data.hasVolume) {
-        chart.addSeries(LineSeries, { color: "#A78BFA", lineWidth: 1, title: "OBV", priceLineVisible: false }, paneIndex).setData(lineData(times, ind.obv));
+        chart.addSeries(LineSeries, { color: palette.structure, lineWidth: 1, title: "OBV", priceLineVisible: false }, paneIndex).setData(lineData(times, ind.obv));
         paneIndex++;
       }
       // الرسم الرئيسي يأخذ المساحة الأكبر، وكل مؤشر سفلي حصة ثابتة أصغر
@@ -224,7 +224,7 @@ export function ChartWorkspace() {
       mainSeriesRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [main.data, kind, overlays, panes, dark, comparing, compareKey, userLines, timeframe]);
+  }, [main.data, kind, overlays, panes, palette, comparing, compareKey, userLines, timeframe]);
 
   const zoom = (factor: number) => {
     const ts = chartRef.current?.timeScale();
@@ -357,7 +357,7 @@ export function ChartWorkspace() {
               {OVERLAYS.map((o) => (
                 <label key={o.key} className="flex items-center justify-between gap-2 text-sm">
                   <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: o.color }} aria-hidden />
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: palette[o.color] }} aria-hidden />
                     {o.label}
                   </span>
                   <Switch checked={overlays.has(o.key)} onCheckedChange={() => toggle(overlays, o.key, setOverlays)} disabled={comparing} aria-label={o.label} />

@@ -26,7 +26,7 @@ export function ReportPriceChart({ report }: { report: AnalysisReportData }) {
   const first = data[0].close;
   const last = data[data.length - 1].close;
   const up = last >= first;
-  const color = up ? "#22C55E" : "#EF4444";
+  const color = up ? "hsl(var(--c-positive))" : "hsl(var(--c-negative))";
   const l = report.levels;
   return (
     <figure>
@@ -48,8 +48,8 @@ export function ReportPriceChart({ report }: { report: AnalysisReportData }) {
               formatter={(v) => [formatAssetValue(Number(v), report.kind), "الإغلاق"]}
             />
             <Area type="monotone" dataKey="close" stroke={color} strokeWidth={2} fill="url(#pc)" isAnimationActive={false} />
-            {l.support1 != null && <ReferenceLine y={l.support1} stroke="#22C55E" strokeDasharray="4 4" label={{ value: "S1", fill: "#22C55E", fontSize: 11, position: "insideLeft" }} />}
-            {l.resistance1 != null && <ReferenceLine y={l.resistance1} stroke="#EF4444" strokeDasharray="4 4" label={{ value: "R1", fill: "#EF4444", fontSize: 11, position: "insideLeft" }} />}
+            {l.support1 != null && <ReferenceLine y={l.support1} stroke="hsl(var(--c-positive))" strokeDasharray="4 4" label={{ value: "S1", fill: "hsl(var(--c-positive))", fontSize: 11, position: "insideLeft" }} />}
+            {l.resistance1 != null && <ReferenceLine y={l.resistance1} stroke="hsl(var(--c-negative))" strokeDasharray="4 4" label={{ value: "R1", fill: "hsl(var(--c-negative))", fontSize: 11, position: "insideLeft" }} />}
           </AreaChart>
         </ResponsiveContainer>
       </div>
