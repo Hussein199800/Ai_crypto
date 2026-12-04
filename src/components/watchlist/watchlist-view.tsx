@@ -56,7 +56,7 @@ export function WatchlistView() {
 
   return (
     <div className="space-y-4">
-      <div>
+      <div className="workspace-heading" data-area="watch">
         <h1 className="text-2xl font-bold">المفضلة</h1>
         <p className="text-sm text-muted-foreground">تابع العملات التي تهمك وافتح تقاريرها بسرعة.</p>
       </div>

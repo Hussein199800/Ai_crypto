@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 /** إطار موحد لأقسام التقرير */
 export function ReportSection({ id, title, subtitle, icon: Icon, children, className }: { id: string; title: string; subtitle?: string; icon: LucideIcon; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn("print-avoid-break scroll-mt-20", className)}>
+    <section data-section={id} id={id} aria-labelledby={`${id}-title`} className={cn("print-avoid-break scroll-mt-20", className)}>
       <Card className="p-4 sm:p-5">
         <div className="mb-4">
           <h2 id={`${id}-title`} className="flex items-center gap-2 text-lg font-bold">
-            <span className="grid h-7 w-7 place-items-center rounded-md border border-positive/40 bg-positive/10 text-positive">
+            <span className="grid h-7 w-7 place-items-center rounded-md border border-[hsl(var(--section,var(--c-macro))/.35)] bg-[hsl(var(--section,var(--c-macro))/.1)] text-[hsl(var(--section,var(--c-macro)))]">
               <Icon className="h-4 w-4" aria-hidden />
             </span>
             {title}

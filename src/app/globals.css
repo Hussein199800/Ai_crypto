@@ -221,3 +221,33 @@
 .analysis-scope[data-scope="liquidity"] { --scope:var(--c-liquidity); }
 .analysis-scope[data-scope="opportunities"] { --scope:var(--c-opportunity); }
 .analysis-scope[data-scope="predictions"] { --scope:var(--c-prediction); }
+/* Layout accents follow the subject. Direction appears beside the measured value. */
+.workspace-heading { --area:var(--c-liquidity); border-inline-start:.3rem solid hsl(var(--area)); border-radius:1rem; padding:clamp(1rem,3vw,2rem); background:linear-gradient(115deg,hsl(var(--card)),hsl(var(--area) / .12)); }
+.workspace-heading[data-area="tools"] { --area:var(--c-opportunity); }
+.workspace-heading[data-area="watch"] { --area:var(--c-prediction); }
+.workspace-heading h1 { font-size:clamp(1.6rem,3vw,2.3rem); }
+.report-decision { margin-block-start:1rem; padding:1.2rem; border-radius:1rem; border-inline-start:.3rem solid hsl(var(--c-macro)); background:hsl(var(--c-macro) / .1); }
+.reading-card { align-self:start; border-inline-start:.3rem solid hsl(var(--section,var(--c-macro))); }
+.reading-message { padding:.9rem; margin-block:.8rem; border-radius:.75rem; background:hsl(var(--section,var(--c-macro)) / .1); }
+.reading-message strong { color:hsl(var(--section,var(--c-macro))); }
+.reading-card[data-tone="caution"] .reading-message strong,.reading-risk { color:hsl(var(--c-risk)); }
+.reading-risk { padding:1rem; background:hsl(var(--c-risk) / .1); margin-block-end:1rem; }
+.reading-source,.reading-missing { font-size:.85rem; color:hsl(var(--muted-foreground)); }
+.reading-source summary,.reading-missing summary { cursor:pointer; padding-block:.65rem; }
+[data-plan="منطقة الدخول"] { border-inline-start:.2rem solid hsl(var(--c-technical)); }
+[data-plan="الإبطال"] { border-inline-start:.2rem solid hsl(var(--c-risk)); }
+[data-plan="الأهداف"] { border-inline-start:.2rem solid hsl(var(--c-opportunity)); }
+@media screen {
+  :where(a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=menuitem],[role=menuitemradio]):not(p a):not(.sr-only) { min-inline-size:2.75rem; min-block-size:2.75rem; }
+  a[href]:not(p a):not(.sr-only):not([class*="block"]):not([class*="flex"]){display:inline-flex;align-items:center}
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+@media print { .reading-card,.report-decision { box-shadow:none; print-color-adjust:exact; } }
+[data-section="liquidity"], [data-section="etf"], [data-section="volume"], [data-section="chart"] { --section:var(--c-liquidity); }
+[data-section="macro"] { --section:var(--c-macro); }
+[data-section="momentum"] { --section:var(--c-opportunity); }
+[data-section="polymarket"], [data-section="kalshi"], [data-section="scenarios"] { --section:var(--c-prediction); }
+[data-section="options"], [data-section="liquidations"], [data-section="risk"] { --section:var(--c-risk); }
+[data-section="futures"], [data-section="dominance"], [data-section="bitcoin-activity"], [data-section="market"] { --section:var(--c-structure); }
+[data-section="network"], [data-section="spot-technical"], [data-section="trend"], [data-section="levels"], [data-section="technical"] { --section:var(--c-technical); }
+[data-section].reading-index {color:hsl(var(--section,var(--c-macro)));background:hsl(var(--section,var(--c-macro)) / .1)}

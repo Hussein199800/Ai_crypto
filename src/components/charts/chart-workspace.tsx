@@ -246,7 +246,7 @@ export function ChartWorkspace() {
 
   return (
     <div className="space-y-4">
-      <div>
+      <div className="workspace-heading" data-area="charts">
         <h1 className="text-2xl font-bold">الرسوم البيانية</h1>
         <p className="text-sm text-muted-foreground">رسم سعري تفاعلي مع المؤشرات، المقارنة بين الأصول، وأدوات الرسم.</p>
       </div>

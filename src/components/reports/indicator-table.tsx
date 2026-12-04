@@ -7,13 +7,13 @@ import { cn } from "@/lib/utils";
 export function IndicatorTable({ signals }: { signals: IndicatorSignal[] }) {
   return (
     <>
-    <ul className="grid gap-3 md:hidden">{signals.map(s => <li key={s.key} className="rounded-xl border p-3">
+    <ul className="grid gap-3 sm:hidden">{signals.map(s => <li key={s.key} className="rounded-xl border p-3">
       <div className="flex items-center justify-between gap-2"><strong>{s.nameAr}</strong>{s.available && <DirectionBadge value={s.direction} />}</div>
       <p className="mt-1"><bdi className="num">{s.valueText}</bdi> · {s.status}</p>
       <p className="my-2 text-sm">{s.explanation}</p>
       <small className="text-muted-foreground">{CATEGORY_LABELS[s.category]} · {s.available ? `المساهمة ${s.contribution.toFixed(2)}` : "لا يدخل في الحساب"}</small>
     </li>)}</ul>
-    <div className="hidden md:block"><Table>
+    <div className="hidden sm:block"><Table>
       <TableHeader>
         <TableRow>
           <TableHead>المؤشر</TableHead>

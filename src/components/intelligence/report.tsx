@@ -1,6 +1,7 @@
+import { metricReading, sectionReading } from "./reading";
 import { ArrowUpLeft, FileDown } from "lucide-react";
 import { dateText, displayNumber, FEED_LABEL, PLAN_METHOD, predictionDetails, SHARIA_LABEL } from "@/lib/market-intelligence/format";
-import { REPORT_LABELS, type ArchiveItem, type Evidence, type FeedStatus, type MarketReport, type Opportunity } from "@/lib/market-intelligence/types";
+import { REPORT_LABELS, type ArchiveItem, type Evidence, type FeedStatus, type MarketReport, type Opportunity, type Metric, type Section } from "@/lib/market-intelligence/types";
 
 const panel = "min-w-0 rounded-3xl border border-border/70 bg-card px-5 py-5 sm:px-7";
 
@@ -65,10 +66,11 @@ function OpportunityCard({ asset }: { asset: Opportunity }) {
       {asset.sharia.evidence && <Source info={asset.sharia.evidence} />}
     </div>
     <dl className="my-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-      {plans.map(([label, value]) => <div className="rounded-xl bg-muted/60 px-3 py-2" key={label}>
+      {plans.map(([label, value]) => <div className="rounded-xl bg-muted/60 px-3 py-2" data-plan={label} key={label}>
         <dt className="text-xs text-muted-foreground">{label}</dt><dd className="font-medium"><bdi>{value}</bdi></dd>
       </div>)}
     </dl>
+    {asset.rewardRisk !== null && asset.rewardRisk < 1 && <p className="reading-risk"><strong>انتبه للعائد</strong> · المسافة إلى الهدف الأول أصغر من المسافة إلى الإبطال عند الحد الأعلى للدخول.</p>}
     <ul className="mb-3 list-inside list-disc space-y-1 text-sm">{asset.scenarios.map((s) => <li key={s}>{s}</li>)}</ul>
     <p className="mb-2 text-xs text-muted-foreground">{PLAN_METHOD}</p>
     <Source info={asset.levelsEvidence} />
@@ -85,6 +87,42 @@ function OpportunityCard({ asset }: { asset: Opportunity }) {
         </li>)}
       </ul>
     </details>
+  </article>;
+}
+
+function MetricRow({ m, compact }: { m: Metric; compact: boolean }) {
+  const interpretation = metricReading(m);
+  return <div className={compact ? "py-1.5" : "py-3"}>
+    <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+      <dt><bdi>{m.label}</bdi></dt>
+      <dd className="font-medium"><bdi>{displayNumber(m.value)} {m.value !== null && m.unit}</bdi></dd>
+    </div>
+    {m.previous !== undefined && <p className="text-xs text-muted-foreground">السابق <bdi>{displayNumber(m.previous)}</bdi></p>}
+    {m.prediction && <ul className="my-1 grid grid-cols-1 gap-x-3 text-xs text-muted-foreground sm:grid-cols-2">
+      {predictionDetails(m.prediction).map(([label, value]) => <li key={label}>{label} <bdi>{value}</bdi></li>)}
+    </ul>}
+    {interpretation && <p className="my-1 text-sm">{interpretation}</p>}
+    <details className="reading-source"><summary>المصدر والتوقيت</summary><Source info={m.evidence} />
+    {m.inputs?.map((source) => <Source key={source.url} info={source} />)}
+    </details>
+    {m.note && <p className="text-xs text-muted-foreground">{m.note}</p>}
+  </div>;
+}
+
+function ReadingCard({ section, compact }: { section: Section; compact: boolean }) {
+  const reading = sectionReading(section);
+  const available = section.metrics.filter(m => m.value !== null && !m.evidence.stale);
+  const missing = section.metrics.filter(m => m.value === null || m.evidence.stale);
+  return <article id={`reading-${section.key}`} className={`${panel} reading-card scroll-mt-20`} data-tone={reading.tone} data-section={section.key}>
+    <h3 className="text-xl font-semibold">{section.title}</h3>
+    <div className="reading-message"><strong>{reading.label}</strong><p>{reading.message}</p></div>
+    {!available.length && missing.some(m => m.note?.includes("COINGLASS_API_KEY")) && <p className="mb-3 text-sm">يتطلب هذا القسم تفعيل مصدر CoinGlass للموقع.</p>}
+    {available.length > 0 && <p className="mb-3 leading-relaxed">{section.assessment}</p>}
+    <dl className="divide-y">{available.map(m => <MetricRow key={m.key} m={m} compact={compact} />)}</dl>
+    {missing.length > 0 && <details className="reading-missing"><summary>قراءات قديمة أو غير متاحة ({missing.length})</summary>
+      <p className="my-2 text-sm">{[...new Set(missing.map(m => m.note).filter(Boolean))].join(" · ")}</p>
+      <dl className="divide-y">{missing.map(m => <MetricRow key={m.key} m={m} compact />)}</dl>
+    </details>}
   </article>;
 }
 
@@ -110,9 +148,10 @@ export function ReportDisplay({ report, info, compact, onCompactChange }: {
             className={`min-h-11 rounded-full border px-4 text-sm font-medium ${compact ? "border-primary/40 bg-primary/10 text-primary" : "hover:bg-muted"}`}>عرض مختصر</button>
         </div>
       </div>
-      <div className="mt-5 border-s-4 border-primary bg-muted/50 px-4 py-3">
+      <div className="report-decision">
         <h3 className="text-sm font-semibold text-muted-foreground">الحكم النهائي</h3>
         <p className="mt-1 text-xl font-semibold leading-relaxed">{report.verdict}</p>
+        {report.brief && <p className="mt-3"><strong>الخطوة التالية</strong> {report.brief.nextStep}</p>}
       </div>
       {report.brief && <div className="mt-2 space-y-2 text-sm text-muted-foreground">
         <p>منظور السبوت · الثقة بالقراءات {report.brief.quality} · {report.brief.basis}</p>
@@ -120,7 +159,7 @@ export function ReportDisplay({ report, info, compact, onCompactChange }: {
           {report.brief.risks.map((risk) => <li key={risk}>{risk}</li>)}
         </ul>}
       </div>}
-      {report.coverage && <details className="mt-3 text-sm text-muted-foreground" open={!report.coverage.complete || undefined}>
+      {report.coverage && <details className="mt-3 text-sm text-muted-foreground">
         <summary className="cursor-pointer">
           {report.coverage.complete ? "مسح مكتمل" : "مسح جزئي"} · {report.coverage.listed} أصل · {report.coverage.pages} صفحة · {report.coverage.eligible} مؤهل · {report.coverage.shortlisted} مرشح · {report.coverage.assessed} بتغطية 22 معياراً أو أكثر
         </summary>
@@ -131,29 +170,11 @@ export function ReportDisplay({ report, info, compact, onCompactChange }: {
     {report.sections.length > 1 && <nav aria-label="فهرس المؤشرات" className="no-print rounded-2xl border bg-card p-4">
       <h3 className="mb-2 font-semibold">انتقل إلى مؤشرات التقرير</h3>
       <div className="flex flex-wrap gap-2">{report.sections.map((section) =>
-        <a key={section.key} href={`#reading-${section.key}`} className="rounded-lg bg-muted px-3 py-2 text-sm hover:text-primary">{section.title}</a>)}</div>
+        <a key={section.key} href={`#reading-${section.key}`} data-section={section.key} className="reading-index rounded-lg bg-muted px-3 py-2 text-sm hover:text-primary">{section.title}</a>)}</div>
     </nav>}
     {!market && assets}
     <section className="grid gap-4 lg:grid-cols-2" aria-label="بيانات السوق">
-      {report.sections.map((section) => <article id={`reading-${section.key}`} className={`${panel} scroll-mt-20`} key={section.key}>
-        <h3 className="text-lg font-semibold">{section.title}</h3>
-        <p className="my-2 text-sm text-muted-foreground">{section.assessment}</p>
-        <dl className="divide-y">
-          {section.metrics.map((m) => <div className={compact ? "py-1.5" : "py-3"} key={m.key}>
-            <div className="flex flex-wrap justify-between gap-x-3 text-sm">
-              <dt><bdi>{m.label}</bdi></dt>
-              <dd className="font-medium"><bdi>{displayNumber(m.value)} {m.value !== null && m.unit}</bdi></dd>
-            </div>
-            {m.previous !== undefined && <p className="text-xs text-muted-foreground">السابق <bdi>{displayNumber(m.previous)}</bdi></p>}
-            {m.prediction && <ul className="my-1 grid grid-cols-1 gap-x-3 text-xs text-muted-foreground sm:grid-cols-2">
-              {predictionDetails(m.prediction).map(([label, value]) => <li key={label}>{label} <bdi>{value}</bdi></li>)}
-            </ul>}
-            <Source info={m.evidence} />
-            {m.inputs?.map((source) => <Source key={source.url} info={source} />)}
-            {m.note && <p className="text-xs text-muted-foreground">{m.note}</p>}
-          </div>)}
-        </dl>
-      </article>)}
+      {report.sections.map(section => <ReadingCard key={section.key} section={section} compact={compact} />)}
     </section>
     {(report.kind === "market" || report.kind === "asset") && <section className={panel}>
       <h3 className="text-lg font-semibold">الأخبار</h3>
@@ -180,9 +201,6 @@ export function ReportDisplay({ report, info, compact, onCompactChange }: {
         {h.sources.map((source, i) => <Source key={i} info={source} />)}
       </li>)}</ul> : <p className="mt-2 text-sm">{report.synthesis.state === "unavailable" ? "تعذّر تشغيل النموذج." : "لم يُرجع النموذج فرضية مستندة إلى الأدلة."}</p>}
     </section>}
-    {report.brief && <section className={panel}>
-      <h3 className="text-lg font-semibold">الخطوة التالية</h3>
-      <p className="mt-2 text-sm">{report.brief.nextStep}</p>
-    </section>}
+
   </div>;
 }
