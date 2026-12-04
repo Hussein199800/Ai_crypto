@@ -4,6 +4,17 @@
 
 @layer base {
   :root {
+    --cover-border: #4d426b;
+    --cover-text: #fbf8ff;
+    --cover-from: #413262;
+    --cover-via: #312641;
+    --cover-bg: #141223;
+    --cover-muted: #c9c4da;
+    --cover-btn-border: #655b7e;
+    --cover-btn-text: #f7f4ff;
+    --cover-btn-bg: #e2dbff;
+    --cover-btn-fg: #241735;
+    --cover-focus: #ad9bd5;
     /* الوضع الفاتح */
     --background: 244 22% 97%;
     --foreground: 245 35% 11%;
@@ -152,11 +163,11 @@
   display: flex;
   align-items: center;
   min-height: clamp(17rem, 27vw, 24rem);
-  border: 1px solid #4d426b;
+  border: 1px solid var(--cover-border);
   border-radius: 1.65rem;
-  color: #fbf8ff;
-  background: radial-gradient(ellipse at 18% 115%, #413262, transparent 53%),
-    radial-gradient(ellipse at 4% 0%, #312641, transparent 55%), #141223;
+  color: var(--cover-text);
+  background: radial-gradient(ellipse at 18% 115%, var(--cover-from), transparent 53%),
+    radial-gradient(ellipse at 4% 0%, var(--cover-via), transparent 55%), var(--cover-bg);
 }
 .market-cover-art {
   position: absolute;
@@ -169,15 +180,15 @@
 .market-cover-art img { width: 100%; height: 100%; object-fit: contain; }
 .market-cover-copy { width: 52%; padding: clamp(1.5rem, 4vw, 4rem); }
 .market-cover h1 { font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1.19; font-weight: 600; }
-.market-cover p { margin-block: 1rem 1.6rem; color: #c9c4da; line-height: 1.8; max-width: 25rem; }
+.market-cover p { margin-block: 1rem 1.6rem; color: var(--cover-muted); line-height: 1.8; max-width: 25rem; }
 .market-cover-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .market-cover-actions a {
   display: inline-flex; gap: .7rem; align-items: center; justify-content: center;
   min-height: 2.8rem; padding-inline: 1.15rem; border-radius: 2rem;
-  font-size: .9rem; font-weight: 600; border: 1px solid #655b7e; color: #f7f4ff;
+  font-size: .9rem; font-weight: 600; border: 1px solid var(--cover-btn-border); color: var(--cover-btn-text);
 }
-.market-cover-actions a:first-child { background: #e2dbff; border-color: transparent; color: #241735; }
-.market-cover-actions a:hover { box-shadow: inset 0 0 0 2px #ad9bd5; }
+.market-cover-actions a:first-child { background: var(--cover-btn-bg); border-color: transparent; color: var(--cover-btn-fg); }
+.market-cover-actions a:hover { box-shadow: inset 0 0 0 2px var(--cover-focus); }
 .analysis-scopes { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .55rem; }
 .analysis-scope {
   display: grid; align-content: space-between; justify-items: start; gap: .8rem;
@@ -198,3 +209,15 @@
   .analysis-scope { min-height: 4rem; display:flex; align-items:center; gap: .6rem; }
   .analysis-scope:first-child { grid-column: span 2; }
 }
+
+.market-cover[data-tone="analysis"] { --cover-from: #164f50; --cover-via: #153743; }
+.market-cover[data-tone="reports"] { --cover-from: #503451; --cover-via: #30273e; min-height: 12rem; }
+.analysis-scope { min-height:4.5rem; }
+.analysis-scope svg { color:hsl(var(--scope)); }
+.analysis-scope[aria-pressed=true] { background:hsl(var(--scope) / .12); border-color:hsl(var(--scope)); }
+@media(max-width:359px){.analysis-scopes{grid-template-columns:1fr}}
+.analysis-scope[data-scope="market"] { --scope:var(--c-macro); }
+.analysis-scope[data-scope="asset"] { --scope:var(--c-technical); }
+.analysis-scope[data-scope="liquidity"] { --scope:var(--c-liquidity); }
+.analysis-scope[data-scope="opportunities"] { --scope:var(--c-opportunity); }
+.analysis-scope[data-scope="predictions"] { --scope:var(--c-prediction); }

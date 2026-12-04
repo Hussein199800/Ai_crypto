@@ -107,7 +107,7 @@ export function IntelligenceWorkspace() {
   const archiveItems = [...new Map([...(archive.data?.reports ?? []), ...(extra?.reports ?? [])].map((entry) => [entry.id, entry])).values()];
   const cursor = extra ? extra.next : archive.data?.next;
   return <div className="mx-auto max-w-6xl space-y-5 pb-8">
-    <MarketCover title="تحليل السوق" description="اختر نطاق التحليل، ثم راجع الحكم والمخاطر ومصادر كل قراءة.">
+    <MarketCover tone="analysis" title="تحليل السوق" description="اختر نطاق التحليل، ثم راجع الحكم والمخاطر ومصادر كل قراءة.">
       <a href="#analysis-form">تحليل جديد <ArrowLeft size={17} aria-hidden /></a>
       <a href="#intelligence-archive">الأرشيف والمقارنة</a>
     </MarketCover>
@@ -120,7 +120,7 @@ export function IntelligenceWorkspace() {
             {REPORT_KINDS.map((key) => {
               const Icon = actions[key];
               return <button key={key} type="button" aria-pressed={kind === key}
-                className="analysis-scope"
+                className="analysis-scope" data-scope={key}
                 onClick={() => { setKind(key); changeInputs(); }}>
                 <Icon aria-hidden="true" /><span>{REPORT_LABELS[key]}</span>
               </button>;
