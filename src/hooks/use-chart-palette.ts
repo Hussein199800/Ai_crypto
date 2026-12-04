@@ -14,7 +14,7 @@ const FALLBACK: Palette = {
 export function useChartPalette(): Palette {
   const { resolvedTheme } = useTheme();
   return useMemo(() => {
-    if (typeof document === "undefined") return FALLBACK;
+    if (!resolvedTheme || typeof document === "undefined") return FALLBACK;
     const cs = getComputedStyle(document.documentElement);
     // Normalize to canvas-compatible RGB/hex for lightweight-charts.
     const ctx = document.createElement("canvas").getContext("2d");

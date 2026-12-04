@@ -69,7 +69,7 @@ async function inspect(theme, viewport) {
       page.on("pageerror", e=>errors.push(e.message));
       page.on("console", m=>{if(m.type()==="error") errors.push(m.text())});
       await page.goto(base+"/"+(route?route+"/":""));
-      await page.waitForLoadState("networkidle");
+      await page.locator("html[dir=rtl]").waitFor({state:"attached"});
       if (!route) await page.getByText("بقية السوق",{exact:true}).waitFor();
       if (route === "charts") await page.locator("canvas").first().waitFor();
       await page.evaluate(()=>document.fonts.ready);
