@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
+export function UserMenu({ onNavigate, container }: { onNavigate?: () => void; container?: HTMLElement | null }) {
   const { data, status } = useSession();
   if (status === "loading") return <Skeleton className="h-9 w-24" />;
   if (!data?.user) {
@@ -29,7 +29,7 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
           <span className="max-w-[8rem] truncate">{name}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" container={container}>
         <DropdownMenuLabel className="truncate">{data.user.email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>

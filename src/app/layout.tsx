@@ -38,8 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           {mock && <MockBanner />}
           <SiteHeader />
+          <div className="site-content">
           <main id="main-content" tabIndex={-1} className="container scroll-mt-20 py-5 sm:py-7">{children}</main>
           <SiteFooter />
+          </div>
         </Providers>
       </body>
     </html>

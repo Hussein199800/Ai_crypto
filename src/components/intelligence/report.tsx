@@ -110,7 +110,10 @@ export function ReportDisplay({ report, info, compact, onCompactChange }: {
             className={`min-h-11 rounded-full border px-4 text-sm font-medium ${compact ? "border-primary/40 bg-primary/10 text-primary" : "hover:bg-muted"}`}>عرض مختصر</button>
         </div>
       </div>
-      <p className="mt-4 font-medium">{report.verdict}</p>
+      <div className="mt-5 border-s-4 border-primary bg-muted/50 px-4 py-3">
+        <h3 className="text-sm font-semibold text-muted-foreground">الحكم النهائي</h3>
+        <p className="mt-1 text-xl font-semibold leading-relaxed">{report.verdict}</p>
+      </div>
       {report.brief && <div className="mt-2 space-y-2 text-sm text-muted-foreground">
         <p>منظور السبوت · الثقة بالقراءات {report.brief.quality} · {report.brief.basis}</p>
         {report.brief.risks.length > 0 && <ul aria-label="المخاطر" className="list-inside list-disc">
@@ -125,9 +128,14 @@ export function ReportDisplay({ report, info, compact, onCompactChange }: {
         <Source info={report.coverage.provider} />
       </details>}
     </header>
+    {report.sections.length > 1 && <nav aria-label="فهرس المؤشرات" className="no-print rounded-2xl border bg-card p-4">
+      <h3 className="mb-2 font-semibold">انتقل إلى مؤشرات التقرير</h3>
+      <div className="flex flex-wrap gap-2">{report.sections.map((section) =>
+        <a key={section.key} href={`#reading-${section.key}`} className="rounded-lg bg-muted px-3 py-2 text-sm hover:text-primary">{section.title}</a>)}</div>
+    </nav>}
     {!market && assets}
     <section className="grid gap-4 lg:grid-cols-2" aria-label="بيانات السوق">
-      {report.sections.map((section) => <article className={panel} key={section.key}>
+      {report.sections.map((section) => <article id={`reading-${section.key}`} className={`${panel} scroll-mt-20`} key={section.key}>
         <h3 className="text-lg font-semibold">{section.title}</h3>
         <p className="my-2 text-sm text-muted-foreground">{section.assessment}</p>
         <dl className="divide-y">

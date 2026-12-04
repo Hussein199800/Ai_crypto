@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Activity, BookOpen, ChartCandlestick, Home, Menu, SlidersHorizontal, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -12,11 +12,12 @@ import { UserMenu } from "./user-menu";
 import { STATIC_MODE } from "@/lib/static-mode";
 
 const NAV = [
-  { href: "/intelligence", label: "تحليل السوق" },
-  { href: "/reports", label: "تقارير الأصول" },
-  { href: "/charts", label: "الرسوم البيانية" },
-  { href: "/tools", label: "الأدوات" },
-  { href: "/watchlist", label: "المفضلة" },
+  { icon: Home, href: "/", label: "الرئيسية" },
+  { icon: Activity, href: "/intelligence", label: "تحليل السوق" },
+  { icon: BookOpen, href: "/reports", label: "تقارير الأصول" },
+  { icon: ChartCandlestick, href: "/charts", label: "الرسوم البيانية" },
+  { icon: SlidersHorizontal, href: "/tools", label: "الأدوات" },
+  { icon: Star, href: "/watchlist", label: "المفضلة" },
 ];
 
 export function SiteHeader() {
@@ -24,63 +25,45 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  return (
-    <header className="no-print sticky top-0 z-40 border-b bg-background" onKeyDown={(event) => {
-      if (event.key !== "Escape" || !open || event.defaultPrevented) return;
-      setOpen(false);
-      menuButton.current?.focus();
-    }}>
-      <div className="container flex h-14 items-center gap-4">
-        <Logo current={pathname === "/"} onNavigate={() => setOpen(false)} />
-        <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              prefetch={false}
-              className={cn(
-                "rounded-md px-3 py-2 text-sm transition-colors hover:bg-accent hover:text-accent-foreground",
-                isActive(n.href) ? "bg-accent font-medium text-foreground" : "text-muted-foreground",
-              )}
-              aria-current={isActive(n.href) ? "page" : undefined}
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ms-auto flex items-center gap-1 lg:ms-0">
-          <ThemeToggle />
-          {!STATIC_MODE && (
-            <div className="hidden sm:block">
-              <UserMenu />
-            </div>
-          )}
-          <Button ref={menuButton} variant="ghost" size="icon" className="size-11 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="القائمة" aria-expanded={open} aria-controls="mobile-nav">
-            {open ? <X /> : <Menu />}
-          </Button>
-        </div>
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const drawer = dialog.current;
+    if (!drawer) return;
+    if (open) drawer.showModal();
+    else drawer.close();
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [open]);
+
+  const links = NAV.map(({ href, label, icon: Icon }) => (
+    <Link key={href} href={href} prefetch={false} onClick={() => setOpen(false)}
+      aria-current={isActive(href) ? "page" : undefined}
+      className={cn("flex min-h-11 items-center gap-3 rounded-xl border-s-2 px-4 text-sm",
+        isActive(href) ? "border-primary bg-primary/10 font-semibold text-primary" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground")}>
+      <Icon className="size-5 shrink-0" aria-hidden="true" />{label}
+    </Link>
+  ));
+  return <header className="no-print sticky top-0 z-40 border-b bg-card lg:fixed lg:inset-y-0 lg:start-0 lg:flex lg:w-56 lg:flex-col lg:border-b-0 lg:border-e">
+    <div className="flex h-14 items-center justify-between gap-2 px-4 lg:h-24 lg:border-b lg:px-6">
+      <Logo current={pathname === "/"} onNavigate={() => setOpen(false)} />
+      <div className="flex items-center lg:hidden">
+        <ThemeToggle />
+        <Button ref={menuButton} variant="ghost" size="icon" className="size-11" aria-label="القائمة" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}><Menu /></Button>
       </div>
-        <nav id="mobile-nav" hidden={!open} className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t lg:hidden" aria-label="التنقل على الهاتف">
-          <div className="container flex flex-col gap-1 py-3">
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                prefetch={false}
-                onClick={() => setOpen(false)}
-                aria-current={isActive(n.href) ? "page" : undefined}
-                className={cn("flex min-h-11 items-center rounded-md px-3 text-sm", isActive(n.href) ? "bg-accent font-medium" : "text-muted-foreground")}
-              >
-                {n.label}
-              </Link>
-            ))}
-            {open && !STATIC_MODE && (
-              <div className="pt-2 sm:hidden">
-                <UserMenu onNavigate={() => setOpen(false)} />
-              </div>
-            )}
-          </div>
-        </nav>
-    </header>
-  );
+    </div>
+    <nav aria-label="التنقل الرئيسي" className="hidden space-y-1 overflow-y-auto p-3 lg:block">{links}</nav>
+    <div className="mt-auto hidden items-center justify-between gap-2 border-t p-3 lg:flex"><ThemeToggle />{!STATIC_MODE && <UserMenu />}</div>
+    <dialog ref={dialog} id="mobile-nav" aria-label="القائمة" onCancel={() => setOpen(false)} onClose={() => { setOpen(false); menuButton.current?.focus(); }}
+      onClick={(event) => {
+        if (event.target === dialog.current && event.clientX < dialog.current.getBoundingClientRect().left) setOpen(false);
+      }}
+      className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-none w-72 max-w-[88vw] border-e bg-card p-4 text-foreground backdrop:bg-black/50">
+      <div className="mb-4 flex items-center justify-between border-b pb-3"><strong>القائمة</strong>
+        <Button variant="ghost" size="icon" aria-label="إغلاق القائمة" onClick={() => setOpen(false)}><X /></Button></div>
+      <nav className="space-y-1" aria-label="التنقل على الهاتف">{links}</nav>
+      {!STATIC_MODE && open && <div className="mt-4 border-t pt-4"><UserMenu container={dialog.current} onNavigate={() => setOpen(false)} /></div>}
+    </dialog>
+  </header>;
 }

@@ -35,18 +35,18 @@ export function DashboardView() {
   return (
     <div className="space-y-8">
       <section aria-labelledby="stats-title">
-        <h2 id="stats-title" className="sr-only">المؤشرات العامة</h2>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="stats-title" className="text-lg font-semibold">المؤشرات العامة</h2>
           {global ? <DataFreshness meta={d?.meta} /> : !q.isLoading && <p className="text-sm text-muted-foreground">إجمالي السوق غير متاح حاليًا.</p>}
         </div>
         {q.isLoading || !d ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-32" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
             <StatCard
               label="إجمالي القيمة السوقية"
               icon={Landmark}

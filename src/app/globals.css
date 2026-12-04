@@ -5,13 +5,13 @@
 @layer base {
   :root {
     /* الوضع الفاتح */
-    --background: 160 20% 97%;
+    --background: 195 19% 96%;
     --foreground: 170 40% 10%;
     --card: 0 0% 100%;
     --card-foreground: 170 40% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 170 40% 10%;
-    --primary: 142 71% 36%;
+    --primary: 170 72% 25%;
     --primary-foreground: 0 0% 100%;
     --secondary: 165 20% 92%;
     --secondary-foreground: 170 40% 12%;
@@ -28,26 +28,26 @@
   }
 
   .dark {
-    /* الهوية الداكنة: خلفية #061512 وبطاقات #0B2420 */
-    --background: 168 56% 5.3%;
+    /* أسطح غرافيت وأزرار فيروزية */
+    --background: 202 23% 8%;
     --foreground: 165 32% 92.5%;
-    --card: 170 53% 9.2%;
+    --card: 202 20% 12%;
     --card-foreground: 165 32% 92.5%;
-    --popover: 170 53% 8%;
+    --popover: 202 20% 12%;
     --popover-foreground: 165 32% 92.5%;
-    --primary: 142 71% 45.3%;
+    --primary: 166 56% 62%;
     --primary-foreground: 168 56% 5%;
     --secondary: 169 48% 13.5%;
     --secondary-foreground: 165 32% 92.5%;
-    --muted: 169 45% 12%;
+    --muted: 200 16% 17%;
     --muted-foreground: 166 13% 61%;
     --accent: 168 45% 15.7%;
     --accent-foreground: 165 32% 92.5%;
     --destructive: 0 84% 60.2%;
     --destructive-foreground: 0 0% 100%;
-    --border: 168 40% 17%;
-    --input: 168 40% 17%;
-    --ring: 142 71% 45.3%;
+    --border: 200 14% 25%;
+    --input: 200 14% 25%;
+    --ring: 166 56% 62%;
   }
 
   * {
@@ -119,4 +119,8 @@
   .print-avoid-break {
     break-inside: avoid;
   }
+}
+
+@media screen and (min-width: 1024px) {
+  .site-content { margin-inline-start: 14rem; }
 }
