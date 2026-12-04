@@ -44,25 +44,27 @@ export function DashboardView() {
           {global ? <DataFreshness meta={d?.meta} /> : !q.isLoading && <p className="text-sm text-muted-foreground">إجمالي السوق غير متاح حاليًا.</p>}
         </div>
         {q.isLoading || !d ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-32" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-3">
             <StatCard
               label="إجمالي القيمة السوقية"
+              concept="macro"
               icon={Landmark}
               value={formatCompact(d.global?.totalMarketCap)}
               change={d.global?.marketCapChange24h ?? null}
               changeLabel="24 ساعة"
-              tone={toneOf(d.global?.marketCapChange24h)}
+
               updatedAt={updated}
               href={reportPath("TOTAL")}
             />
             <StatCard
               label="تغير السوق خلال 24 ساعة"
+              concept={(d.global?.marketCapChange24h ?? 0) > 0 ? "positive" : (d.global?.marketCapChange24h ?? 0) < 0 ? "negative" : "macro"}
               icon={Activity}
               value={formatPercent(d.global?.marketCapChange24h)}
               hint={TREND_LABELS[d.state.trend]}
@@ -72,16 +74,18 @@ export function DashboardView() {
             />
             <StatCard
               label="هيمنة البيتكوين BTC.D"
+              concept="structure"
               icon={Bitcoin}
               value={d.dominance?.btcDominance != null ? `${formatNumber(d.dominance.btcDominance, 2)}%` : "غير متاح"}
               change={d.dominance?.btcDominanceChange24h ?? null}
               changeUnit="pts"
-              tone="info"
+              tone="neutral"
               updatedAt={dominanceUpdated}
               href={reportPath("BTC.D")}
             />
             <StatCard
               label="هيمنة تيثر USDT.D"
+              concept="risk"
               icon={CircleDollarSign}
               value={d.dominance?.usdtDominance != null ? `${formatNumber(d.dominance.usdtDominance, 2)}%` : "غير متاح"}
               change={udc}
@@ -93,6 +97,7 @@ export function DashboardView() {
             />
             <StatCard
               label="مؤشر الخوف والطمع"
+              concept="prediction"
               icon={Gauge}
               value={fg ? `${fg.value} / 100` : "غير متاح"}
               hint={fg?.classificationAr}
@@ -104,6 +109,7 @@ export function DashboardView() {
             />
             <StatCard
               label="حجم التداول 24 ساعة"
+              concept="liquidity"
               icon={BarChart3}
               value={formatCompact(d.global?.totalVolume24h)}
               hint={d.global?.totalVolume24h != null && d.global.totalMarketCap != null && d.global.totalMarketCap > 0 ? `${((d.global.totalVolume24h / d.global.totalMarketCap) * 100).toFixed(2)}% من القيمة السوقية` : undefined}
@@ -140,10 +146,10 @@ function MarketShares({ data, loading }: { data?: DashboardData; loading: boolea
     {covered ? <>
       <div className="my-4 flex flex-wrap items-center justify-around gap-4">
         <div aria-hidden="true" className="grid size-28 shrink-0 place-items-center rounded-full" style={{
-          background: `conic-gradient(from -90deg, #a298ff 0 ${btc}%, #f6b588 ${btc}% ${btc + usdt}%, #5085a1 ${btc + usdt}% 100%)`,
+          background: `conic-gradient(from -90deg, hsl(var(--c-structure)) 0 ${btc}%, hsl(var(--c-risk)) ${btc}% ${btc + usdt}%, hsl(var(--c-liquidity)) ${btc + usdt}% 100%)`,
         }}><div className="size-20 rounded-full bg-card" /></div>
         <dl className="grid flex-1 gap-2 text-sm">
-          {([["بيتكوين", btc, "#a298ff"], ["تيثر", usdt, "#f6b588"], ["بقية السوق", 100 - btc - usdt, "#5085a1"]] as const).map(([label, percent, color]) =>
+          {([["بيتكوين", btc, "hsl(var(--c-structure))"], ["تيثر", usdt, "hsl(var(--c-risk))"], ["بقية السوق", 100 - btc - usdt, "hsl(var(--c-liquidity))"]] as const).map(([label, percent, color]) =>
             <div key={label} className="flex items-center justify-between gap-3">
               <dt className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ backgroundColor: color }} />{label}</dt>
               <dd className="num">{formatNumber(percent, 2)}%</dd>

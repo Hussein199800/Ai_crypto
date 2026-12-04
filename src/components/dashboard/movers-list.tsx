@@ -12,7 +12,7 @@ import { reportPath } from "@/lib/routes";
 export function MoversList({ title, icon, items, loading, tone }: { title: string; icon: LucideIcon; items?: RankedAsset[]; loading: boolean; tone: "positive" | "negative" }) {
   return (
     <section>
-      <SectionTitle title={title} icon={icon} subtitle="بحسب متوسط التغيّرات السعرية المرجّح خلال 24 ساعة و7 أيام و30 يومًا." />
+      <SectionTitle concept="opportunity" title={title} icon={icon} subtitle="بحسب متوسط التغيّرات السعرية المرجّح خلال 24 ساعة و7 أيام و30 يومًا." />
       <Card className="divide-y">
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => (
@@ -31,7 +31,7 @@ export function MoversList({ title, icon, items, loading, tone }: { title: strin
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold">{r.overview.symbol}</span>
-                  <span className="truncate text-xs text-muted-foreground">{r.overview.nameAr ?? r.overview.name}</span>
+                  <span className="break-words text-xs text-muted-foreground">{r.overview.nameAr ?? r.overview.name}</span>
                 </div>
                 <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                   <span>

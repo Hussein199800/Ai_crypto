@@ -45,7 +45,7 @@ export function ToolCard({ tool, result, loading, kind, favorite, onToggleFavori
           <Star className={cn("h-4 w-4", favorite && "fill-warning text-warning")} />
         </button>
         <div className="flex items-start gap-3 pe-6">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-opportunity/30 bg-opportunity/10 text-opportunity">
             <Icon className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0">
@@ -76,15 +76,15 @@ export function ToolCard({ tool, result, loading, kind, favorite, onToggleFavori
                   {v.label}
                 </Badge>
               )}
-              {result.timeframe && <span className="text-[11px] text-muted-foreground">إطار {TIMEFRAME_LABELS[result.timeframe]}</span>}
+              {result.timeframe && <span className="text-xs text-muted-foreground">إطار {TIMEFRAME_LABELS[result.timeframe]}</span>}
             </div>
             <p className="text-sm leading-relaxed">{result.headline}</p>
             {result.metrics.length > 0 && (
               <div className="grid grid-cols-2 gap-2">
                 {result.metrics.slice(0, 4).map((m) => (
                   <div key={m.label} className="rounded-md border bg-background/40 px-2 py-1.5">
-                    <div className="text-[11px] text-muted-foreground">{m.label}</div>
-                    <div className={cn("num truncate text-xs font-semibold", m.tone && TONE_TEXT[m.tone])} title={m.value}>
+                    <div className="text-xs text-muted-foreground">{m.label}</div>
+                    <div className={cn("num break-words text-xs font-semibold", m.tone && TONE_TEXT[m.tone])} title={m.value}>
                       {m.value}
                     </div>
                   </div>
@@ -125,7 +125,7 @@ export function ToolDetails({ result, kind }: { result: ToolResult; kind: string
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {result.metrics.map((m) => (
             <div key={m.label} className="rounded-md border p-2">
-              <div className="text-[11px] text-muted-foreground">{m.label}</div>
+              <div className="text-xs text-muted-foreground">{m.label}</div>
               <div className={cn("num text-sm font-semibold", m.tone && TONE_TEXT[m.tone])}>{m.value}</div>
             </div>
           ))}
@@ -173,7 +173,7 @@ export function ToolDetails({ result, kind }: { result: ToolResult; kind: string
           ))}
         </ul>
       )}
-      <p className="text-[11px] text-muted-foreground">نتيجة آلية لأغراض تعليمية ومعلوماتية — ليست نصيحة مالية.</p>
+      <p className="text-xs text-muted-foreground">نتيجة آلية لأغراض تعليمية ومعلوماتية — ليست نصيحة مالية.</p>
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     // في النسخة الثابتة لا يوجد خادم مصادقة: جلسة فارغة دون أي طلبات
     <SessionProvider {...(STATIC_MODE ? { session: null, refetchOnWindowFocus: false } : {})}>
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
         <QueryClientProvider client={client}>
           <TooltipProvider delayDuration={200}>
             {children}

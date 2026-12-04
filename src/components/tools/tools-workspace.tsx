@@ -84,7 +84,7 @@ export function ToolsWorkspace() {
 
   return (
     <div className="space-y-5">
-      <div>
+      <div className="workspace-heading" data-area="tools">
         <h1 className="text-2xl font-bold">أدوات التحليل</h1>
         <p className="text-sm text-muted-foreground">اختر الأصل والإطار الزمني، ثم تصفّح الأدوات الفنية والإحصائية.</p>
       </div>

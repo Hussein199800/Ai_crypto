@@ -22,19 +22,19 @@ export function MarketStatePanel({ data, loading }: { data?: DashboardData; load
           label: "حالة السيولة",
           value: LIQ[s.liquidity],
           icon: Droplets,
-          tone: s.liquidity === "HIGH" ? "text-positive" : s.liquidity === "LOW" ? "text-negative" : "text-warning",
+          tone: "text-liquidity",
         },
         {
           label: "مستوى المخاطرة",
           value: s.risk ? RISK_LABELS[s.risk] : "بيانات غير كافية",
           icon: ShieldAlert,
-          tone: s.risk === "LOW" ? "text-positive" : s.risk === "HIGH" ? "text-negative" : "text-warning",
+          tone: "text-risk",
         },
         {
           label: "مرحلة السوق",
           value: s.phase ? PHASE_LABELS[s.phase] : "بيانات غير كافية",
           icon: Layers,
-          tone: s.phase === "RISK_OFF" ? "text-negative" : !s.phase || s.phase === "NEUTRAL" ? "text-muted-foreground" : "text-info",
+          tone: "text-structure",
         },
       ]
     : [];

@@ -76,7 +76,7 @@ export function AlertsView() {
         <p className="text-sm text-muted-foreground">تنبيهات اختيارية بعتبات محافظة وفترة تهدئة لمنع التكرار. تُقيَّم دوريًا عبر المهمة المجدولة.</p>
       </div>
       <Card className="p-4">
-        <SectionTitle title="تنبيه جديد" icon={BellPlus} />
+        <SectionTitle concept="risk" title="تنبيه جديد" icon={BellPlus} />
         <form
           className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
           onSubmit={(e) => {
@@ -107,7 +107,7 @@ export function AlertsView() {
           <div className="grid gap-1.5">
             <Label htmlFor="threshold">العتبة</Label>
             <Input id="threshold" type="number" step="any" min="0" dir="ltr" value={form.threshold} onChange={(e) => setForm((f) => ({ ...f, threshold: e.target.value }))} placeholder={DEFAULT_THRESHOLDS[form.type] != null ? `افتراضي ${DEFAULT_THRESHOLDS[form.type]}` : "اختياري"} />
-            {THRESHOLD_HINT[form.type] && <p className="text-[11px] text-muted-foreground">{THRESHOLD_HINT[form.type]}</p>}
+            {THRESHOLD_HINT[form.type] && <p className="text-xs text-muted-foreground">{THRESHOLD_HINT[form.type]}</p>}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="cooldown">فترة التهدئة</Label>
@@ -134,7 +134,7 @@ export function AlertsView() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           <section>
-            <SectionTitle title="تنبيهاتي" icon={BellRing} />
+            <SectionTitle concept="risk" title="تنبيهاتي" icon={BellRing} />
             {q.data!.alerts.length === 0 ? (
               <EmptyState title="لا توجد تنبيهات" description="أنشئ تنبيهًا لمتابعة التغيرات المهمة." />
             ) : (
@@ -158,7 +158,7 @@ export function AlertsView() {
             )}
           </section>
           <section>
-            <SectionTitle title="آخر التنبيهات المُطلقة" icon={BellRing} />
+            <SectionTitle concept="risk" title="آخر التنبيهات المُطلقة" icon={BellRing} />
             {q.data!.events.length === 0 ? (
               <EmptyState title="لا توجد أحداث بعد" />
             ) : (

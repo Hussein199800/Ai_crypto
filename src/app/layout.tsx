@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#061512",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "rgb(246,245,250)" }, { media: "(prefers-color-scheme: dark)", color: "rgb(13,14,20)" }],
   width: "device-width",
   initialScale: 1,
 };
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // وضع Mock يُعطَّل دائمًا في الإنتاج (البناء والتشغيل)، لذا لا يتأثر بالتوليد المسبق للصفحات
   const mock = isMockMode();
   return (
-    <html lang="ar" dir="rtl" className="dark" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body className="min-h-screen">
         <a href="#main-content" className="no-print sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-background focus:p-3">انتقل إلى المحتوى</a>
         <Providers>

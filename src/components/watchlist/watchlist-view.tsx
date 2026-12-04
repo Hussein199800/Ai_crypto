@@ -56,7 +56,7 @@ export function WatchlistView() {
 
   return (
     <div className="space-y-4">
-      <div>
+      <div className="workspace-heading" data-area="watch">
         <h1 className="text-2xl font-bold">المفضلة</h1>
         <p className="text-sm text-muted-foreground">تابع العملات التي تهمك وافتح تقاريرها بسرعة.</p>
       </div>
@@ -136,7 +136,7 @@ export function WatchlistView() {
                       {asset?.analysis ? (
                         <span>
                           <span className="font-bold">{asset.analysis.score}</span>/100
-                          <span className="block text-[11px] text-muted-foreground">{formatRelative(asset.analysis.createdAt)}</span>
+                          <span className="block text-xs text-muted-foreground">{formatRelative(asset.analysis.createdAt)}</span>
                         </span>
                       ) : (
                         <span className="text-xs text-muted-foreground">لا يوجد تقرير</span>

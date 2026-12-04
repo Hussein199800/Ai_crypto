@@ -26,7 +26,7 @@ export function ScenariosSection({ report }: { report: AnalysisReportData }) {
           <article key={s.type} className={cn("print-avoid-break rounded-lg border-2 bg-background/40 p-4", SC_STYLE[s.type])}>
             <div className="flex items-center justify-between gap-2">
               <h3 className={cn("font-bold", SC_TITLE[s.type])}>{s.title}</h3>
-              <span className="rounded-full border px-2 py-0.5 text-[11px]">ترجيح: {s.likelihood}</span>
+              <span className="rounded-full border px-2 py-0.5 text-xs">ترجيح: {s.likelihood}</span>
             </div>
             <h4 className="mb-1 mt-3 text-xs font-semibold text-muted-foreground">{s.type === "NEGATIVE" ? "عوامل الضعف" : s.type === "NEUTRAL" ? "عوامل الانتظار" : "الشروط المطلوبة"}</h4>
             <BulletList items={s.conditions} />

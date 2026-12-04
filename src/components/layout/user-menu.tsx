@@ -26,11 +26,11 @@ export function UserMenu({ onNavigate, container }: { onNavigate?: () => void; c
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" aria-label="قائمة المستخدم">
           <User />
-          <span className="max-w-[8rem] truncate">{name}</span>
+          <span className="max-w-[8rem] break-words">{name}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" container={container}>
-        <DropdownMenuLabel className="truncate">{data.user.email}</DropdownMenuLabel>
+        <DropdownMenuLabel className="break-words">{data.user.email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/reports?mine=true" prefetch={false} onClick={onNavigate}>

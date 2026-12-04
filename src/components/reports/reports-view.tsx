@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { MarketCover } from "@/components/layout/market-cover";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -70,14 +71,10 @@ export function ReportsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{params.get("mine") === "true" ? "تقاريري" : "تقارير الأصول"}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">تقارير فنية على عدّة أطر زمنية، بدرجة من 100.</p>
-          {STATIC_MODE && <p className="mt-1 text-xs text-muted-foreground">تُحفظ هذه التقارير في هذا المتصفح.</p>}
-        </div>
+      <MarketCover tone="reports" title={params.get("mine") === "true" ? "تقاريري" : "تقارير الأصول"} description="تقارير فنية على عدّة أطر زمنية، بدرجة من 100.">
         <GenerateReportDialog defaultOpen={params.get("new") === "1"} />
-      </div>
+      </MarketCover>
+      {STATIC_MODE && <p className="text-xs text-muted-foreground">تُحفظ هذه التقارير في هذا المتصفح.</p>}
       <Link href="/intelligence" prefetch={false} className="inline-flex items-center rounded-md py-2 text-sm font-medium text-primary hover:underline">
         تحليل السوق وتقييم العملات وفق 30 معيارًا
       </Link>
