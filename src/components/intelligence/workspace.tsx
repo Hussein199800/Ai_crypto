@@ -9,6 +9,7 @@ import { apiGet, apiSend, ApiClientError, errorMessage } from "@/lib/client/fetc
 import { STATIC_MODE } from "@/lib/static-mode";
 import { dateText } from "@/lib/market-intelligence/format";
 import { REPORT_KINDS, REPORT_LABELS, type ArchiveItem, type MarketReport, type ReportKind } from "@/lib/market-intelligence/types";
+import { MarketCover } from "@/components/layout/market-cover";
 import { ReportDisplay } from "./report";
 import { Comparison } from "./comparison";
 
@@ -106,25 +107,22 @@ export function IntelligenceWorkspace() {
   const archiveItems = [...new Map([...(archive.data?.reports ?? []), ...(extra?.reports ?? [])].map((entry) => [entry.id, entry])).values()];
   const cursor = extra ? extra.next : archive.data?.next;
   return <div className="mx-auto max-w-6xl space-y-5 pb-8">
-    <header className="no-print flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">تحليل السوق</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">ابدأ بتحليل محدد أو استعرض السوق كاملاً.</p>
-      </div>
-      <a className={neutral} href="#intelligence-archive">الأرشيف والمقارنة</a>
-    </header>
+    <MarketCover title="تحليل السوق" description="اختر نطاق التحليل، ثم راجع الحكم والمخاطر ومصادر كل قراءة.">
+      <a href="#analysis-form">تحليل جديد <ArrowLeft size={17} aria-hidden /></a>
+      <a href="#intelligence-archive">الأرشيف والمقارنة</a>
+    </MarketCover>
 
-    <section className={`${shell} no-print`} aria-label="إنشاء تحليل">
+    <section id="analysis-form" className={`${shell} no-print scroll-mt-20`} aria-label="إنشاء تحليل">
       <form onSubmit={submit}>
         <fieldset disabled={analysis.isPending} className="space-y-4">
           <legend className="mb-3 text-lg font-semibold">تحليل جديد</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="analysis-scopes">
             {REPORT_KINDS.map((key) => {
               const Icon = actions[key];
               return <button key={key} type="button" aria-pressed={kind === key}
-                className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-2 text-sm font-medium transition-colors ${kind === key ? "border-primary/40 bg-primary/10 text-primary" : "bg-background hover:bg-muted"}`}
+                className="analysis-scope"
                 onClick={() => { setKind(key); changeInputs(); }}>
-                <Icon className="size-4 shrink-0" aria-hidden="true" />{REPORT_LABELS[key]}
+                <Icon aria-hidden="true" /><span>{REPORT_LABELS[key]}</span>
               </button>;
             })}
           </div>

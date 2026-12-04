@@ -34,6 +34,10 @@ export function DashboardView() {
 
   return (
     <div className="space-y-8">
+      <div className="grid items-start gap-5 xl:grid-cols-[1.2fr_1fr]">
+        <MarketStatePanel data={d} loading={q.isLoading} />
+        <MarketShares data={d} loading={q.isLoading} />
+      </div>
       <section aria-labelledby="stats-title">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="stats-title" className="text-lg font-semibold">المؤشرات العامة</h2>
@@ -111,12 +115,7 @@ export function DashboardView() {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <MarketStatePanel data={d} loading={q.isLoading} />
-        </div>
-        <MarketAlerts alerts={d?.alerts} hasReadings={d?.hasAlertReadings} loading={q.isLoading} />
-      </div>
+      <MarketAlerts alerts={d?.alerts} hasReadings={d?.hasAlertReadings} loading={q.isLoading} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <MoversList title="العملات الأكثر قوة" icon={Sparkles} items={d?.strongest} loading={q.isLoading} tone="positive" />
@@ -130,4 +129,28 @@ export function DashboardView() {
 function toneOf(v: number | null | undefined) {
   if (v == null) return "neutral" as const;
   return v > 0 ? ("positive" as const) : v < 0 ? ("negative" as const) : ("neutral" as const);
+}
+
+function MarketShares({ data, loading }: { data?: DashboardData; loading: boolean }) {
+  const btc = data?.dominance?.btcDominance;
+  const usdt = data?.dominance?.usdtDominance;
+  const covered = btc != null && usdt != null && Number.isFinite(btc + usdt) && btc >= 0 && usdt >= 0 && btc + usdt <= 100;
+  return <section aria-labelledby="market-shares-title" className="rounded-2xl border bg-card p-5">
+    <h2 id="market-shares-title" className="text-lg font-semibold">توزيع القيمة السوقية</h2>
+    {covered ? <>
+      <div className="my-4 flex flex-wrap items-center justify-around gap-4">
+        <div aria-hidden="true" className="grid size-28 shrink-0 place-items-center rounded-full" style={{
+          background: `conic-gradient(from -90deg, #a298ff 0 ${btc}%, #f6b588 ${btc}% ${btc + usdt}%, #5085a1 ${btc + usdt}% 100%)`,
+        }}><div className="size-20 rounded-full bg-card" /></div>
+        <dl className="grid flex-1 gap-2 text-sm">
+          {([["بيتكوين", btc, "#a298ff"], ["تيثر", usdt, "#f6b588"], ["بقية السوق", 100 - btc - usdt, "#5085a1"]] as const).map(([label, percent, color]) =>
+            <div key={label} className="flex items-center justify-between gap-3">
+              <dt className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ backgroundColor: color }} />{label}</dt>
+              <dd className="num">{formatNumber(percent, 2)}%</dd>
+            </div>)}
+        </dl>
+      </div>
+      <DataFreshness meta={data?.dominance?.meta} />
+    </> : <p className="py-6 text-sm text-muted-foreground">{loading ? "جارٍ تحميل نسب الهيمنة…" : "نسب الهيمنة اللازمة لرسم التوزيع غير متاحة."}</p>}
+  </section>;
 }
