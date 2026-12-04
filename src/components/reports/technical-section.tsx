@@ -37,7 +37,7 @@ export function TechnicalSection({ report, printMode = false }: { report: Analys
               {report.timeframes.map((t) => (
                 <TabsTrigger key={t.timeframe} value={t.timeframe} disabled={!t.available} className="gap-1.5">
                   {TIMEFRAME_LABELS[t.timeframe]}
-                  {t.score != null && <span className={cn("num text-[11px]", t.score >= 60 ? "text-positive" : t.score >= 45 ? "text-warning" : "text-negative")}>{t.score}</span>}
+                  {t.score != null && <span className={cn("num text-xs", t.score >= 60 ? "text-positive" : t.score >= 45 ? "text-warning" : "text-negative")}>{t.score}</span>}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -93,7 +93,7 @@ function ConsensusBlock({ report }: { report: AnalysisReportData }) {
         </div>
         <div className="mt-2 flex flex-wrap gap-1">
           {x.items.filter((i) => i.value !== null).map((i) => (
-            <span key={i.name} className={cn("rounded border px-1.5 py-0.5 text-[10px]", i.action === "BUY" ? "border-positive/40 text-positive" : i.action === "SELL" ? "border-negative/40 text-negative" : "text-muted-foreground")} dir="ltr">
+            <span key={i.name} className={cn("rounded border px-1.5 py-0.5 text-xs", i.action === "BUY" ? "border-positive/40 text-positive" : i.action === "SELL" ? "border-negative/40 text-negative" : "text-muted-foreground")} dir="ltr">
               {i.name}
             </span>
           ))}
@@ -107,7 +107,7 @@ function ConsensusBlock({ report }: { report: AnalysisReportData }) {
         {box("إجماع المتوسطات المتحركة (12)", c.ma)}
         {box("إجماع المذبذبات (6)", c.oscillators)}
       </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">على إطار {TIMEFRAME_LABELS[c.timeframe]}. الإجماع معروض للمقارنة فقط ولا يُضاف إلى الدرجة لأن نفس المؤشرات داخلة فيها أصلًا (تجنبًا للحساب المزدوج).</p>
+      <p className="mt-2 text-xs text-muted-foreground">على إطار {TIMEFRAME_LABELS[c.timeframe]}. الإجماع معروض للمقارنة فقط ولا يُضاف إلى الدرجة لأن نفس المؤشرات داخلة فيها أصلًا (تجنبًا للحساب المزدوج).</p>
     </div>
   );
 }

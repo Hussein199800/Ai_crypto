@@ -63,7 +63,7 @@ export function RiskCalculator({ defaults }: { defaults?: { entry?: number; stop
       ) : (
         <p className="mt-3 text-xs text-muted-foreground">أدخل رأس المال ونسبة مخاطرة موجبة حتى 100% وسعرين مختلفين للدخول والوقف.</p>
       )}
-      <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">أداة حسابية تعليمية؛ لا تشمل الرسوم أو الانزلاق السعري، وليست نصيحة مالية.</p>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">أداة حسابية تعليمية؛ لا تشمل الرسوم أو الانزلاق السعري، وليست نصيحة مالية.</p>
     </div>
   );
 }
@@ -75,7 +75,7 @@ function defaultText(value?: number) {
 function Out({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <div className={`rounded-lg border p-2 ${warn ? "border-warning/50" : ""}`}>
-      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className={`num font-semibold ${warn ? "text-warning" : ""}`}>{value}</div>
     </div>
   );

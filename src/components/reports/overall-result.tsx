@@ -78,7 +78,7 @@ export function OverallResult({ report }: { report: AnalysisReportData }) {
         <div className="grid gap-2 sm:grid-cols-2">
           {s.breakdown.map((b) => (
             <div key={b.category} className="flex items-center gap-3 text-sm">
-              <div className="w-40 shrink-0 truncate" title={b.labelAr}>
+              <div className="w-40 shrink-0 break-words" title={b.labelAr}>
                 {b.labelAr} <span className="num text-xs text-muted-foreground">({Math.round(b.weight * 100)}%)</span>
               </div>
               {b.available && b.score != null ? (
@@ -100,7 +100,7 @@ export function OverallResult({ report }: { report: AnalysisReportData }) {
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border bg-background/40 p-3">
-      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="num mt-1 text-xl font-bold">{value}</div>
     </div>
   );

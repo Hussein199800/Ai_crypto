@@ -136,7 +136,7 @@ export function WatchlistView() {
                       {asset?.analysis ? (
                         <span>
                           <span className="font-bold">{asset.analysis.score}</span>/100
-                          <span className="block text-[11px] text-muted-foreground">{formatRelative(asset.analysis.createdAt)}</span>
+                          <span className="block text-xs text-muted-foreground">{formatRelative(asset.analysis.createdAt)}</span>
                         </span>
                       ) : (
                         <span className="text-xs text-muted-foreground">لا يوجد تقرير</span>

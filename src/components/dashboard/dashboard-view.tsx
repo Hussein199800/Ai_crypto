@@ -44,25 +44,27 @@ export function DashboardView() {
           {global ? <DataFreshness meta={d?.meta} /> : !q.isLoading && <p className="text-sm text-muted-foreground">إجمالي السوق غير متاح حاليًا.</p>}
         </div>
         {q.isLoading || !d ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-32" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-3">
             <StatCard
               label="إجمالي القيمة السوقية"
+              concept="macro"
               icon={Landmark}
               value={formatCompact(d.global?.totalMarketCap)}
               change={d.global?.marketCapChange24h ?? null}
               changeLabel="24 ساعة"
-              tone={toneOf(d.global?.marketCapChange24h)}
+
               updatedAt={updated}
               href={reportPath("TOTAL")}
             />
             <StatCard
               label="تغير السوق خلال 24 ساعة"
+              concept="macro"
               icon={Activity}
               value={formatPercent(d.global?.marketCapChange24h)}
               hint={TREND_LABELS[d.state.trend]}
@@ -72,16 +74,18 @@ export function DashboardView() {
             />
             <StatCard
               label="هيمنة البيتكوين BTC.D"
+              concept="structure"
               icon={Bitcoin}
               value={d.dominance?.btcDominance != null ? `${formatNumber(d.dominance.btcDominance, 2)}%` : "غير متاح"}
               change={d.dominance?.btcDominanceChange24h ?? null}
               changeUnit="pts"
-              tone="info"
+              tone="neutral"
               updatedAt={dominanceUpdated}
               href={reportPath("BTC.D")}
             />
             <StatCard
               label="هيمنة تيثر USDT.D"
+              concept="risk"
               icon={CircleDollarSign}
               value={d.dominance?.usdtDominance != null ? `${formatNumber(d.dominance.usdtDominance, 2)}%` : "غير متاح"}
               change={udc}
@@ -93,6 +97,7 @@ export function DashboardView() {
             />
             <StatCard
               label="مؤشر الخوف والطمع"
+              concept="prediction"
               icon={Gauge}
               value={fg ? `${fg.value} / 100` : "غير متاح"}
               hint={fg?.classificationAr}
@@ -104,6 +109,7 @@ export function DashboardView() {
             />
             <StatCard
               label="حجم التداول 24 ساعة"
+              concept="liquidity"
               icon={BarChart3}
               value={formatCompact(d.global?.totalVolume24h)}
               hint={d.global?.totalVolume24h != null && d.global.totalMarketCap != null && d.global.totalMarketCap > 0 ? `${((d.global.totalVolume24h / d.global.totalMarketCap) * 100).toFixed(2)}% من القيمة السوقية` : undefined}

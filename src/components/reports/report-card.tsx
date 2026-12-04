@@ -27,7 +27,7 @@ export function ReportCard({ report }: { report: ReportRecord }) {
               </span>
             )}
           </div>
-          <div className="truncate text-xs text-muted-foreground">{cfg?.nameAr ?? report.assetName}</div>
+          <div className="break-words text-xs text-muted-foreground">{cfg?.nameAr ?? report.assetName}</div>
         </div>
         <RecommendationBadge value={report.recommendation} />
       </div>
