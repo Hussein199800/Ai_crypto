@@ -15,7 +15,7 @@ export function ReportCard({ report }: { report: ReportRecord }) {
   const kind = cfg?.kind ?? "CRYPTO";
   const href = reportPath(report.symbol, report.id);
   return (
-    <Card className="flex h-full flex-col gap-3 p-4">
+    <Card className={`flex h-full flex-col gap-3 border-s-4 p-4 ${report.score >= 65 ? "border-s-positive" : report.score < 45 ? "border-s-negative" : "border-s-structure"}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2">

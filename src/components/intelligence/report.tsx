@@ -120,7 +120,7 @@ function ReadingCard({ section, compact }: { section: Section; compact: boolean 
     {available.length > 0 && <p className="mb-3 leading-relaxed">{section.assessment}</p>}
     <dl className="divide-y">{available.map(m => <MetricRow key={m.key} m={m} compact={compact} />)}</dl>
     {missing.length > 0 && <details className="reading-missing"><summary>قراءات قديمة أو غير متاحة ({missing.length})</summary>
-      <p className="my-2 text-sm">{[...new Set(missing.map(m => m.note).filter(Boolean))].join(" · ")}</p>
+      <p className="my-2 text-sm">{section.assessment}</p>
       <dl className="divide-y">{missing.map(m => <MetricRow key={m.key} m={m} compact />)}</dl>
     </details>}
   </article>;

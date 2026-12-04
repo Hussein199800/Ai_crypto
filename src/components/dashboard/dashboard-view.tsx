@@ -64,7 +64,7 @@ export function DashboardView() {
             />
             <StatCard
               label="تغير السوق خلال 24 ساعة"
-              concept="macro"
+              concept={(d.global?.marketCapChange24h ?? 0) > 0 ? "positive" : (d.global?.marketCapChange24h ?? 0) < 0 ? "negative" : "macro"}
               icon={Activity}
               value={formatPercent(d.global?.marketCapChange24h)}
               hint={TREND_LABELS[d.state.trend]}

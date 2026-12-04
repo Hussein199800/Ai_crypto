@@ -45,7 +45,7 @@ export function ToolCard({ tool, result, loading, kind, favorite, onToggleFavori
           <Star className={cn("h-4 w-4", favorite && "fill-warning text-warning")} />
         </button>
         <div className="flex items-start gap-3 pe-6">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-opportunity/30 bg-opportunity/10 text-opportunity">
             <Icon className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0">

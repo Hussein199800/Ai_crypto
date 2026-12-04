@@ -13,7 +13,7 @@ const TONES = { info: "text-info", warning: "text-warning", critical: "text-nega
 export function MarketAlerts({ alerts, hasReadings, loading }: { alerts?: MarketAlertItem[]; hasReadings?: boolean; loading: boolean }) {
   return (
     <section aria-labelledby="alerts-title">
-      <SectionTitle id="alerts-title" title="تنبيهات السوق" icon={Bell} />
+      <SectionTitle concept="risk" id="alerts-title" title="تنبيهات السوق" icon={Bell} />
       <Card className="divide-y">
         {loading ? (
           Array.from({ length: 3 }).map((_, i) => (

@@ -12,7 +12,7 @@ import { reportPath } from "@/lib/routes";
 export function MoversList({ title, icon, items, loading, tone }: { title: string; icon: LucideIcon; items?: RankedAsset[]; loading: boolean; tone: "positive" | "negative" }) {
   return (
     <section>
-      <SectionTitle title={title} icon={icon} subtitle="بحسب متوسط التغيّرات السعرية المرجّح خلال 24 ساعة و7 أيام و30 يومًا." />
+      <SectionTitle concept="opportunity" title={title} icon={icon} subtitle="بحسب متوسط التغيّرات السعرية المرجّح خلال 24 ساعة و7 أيام و30 يومًا." />
       <Card className="divide-y">
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => (

@@ -132,13 +132,22 @@
   /* الطباعة دائمًا بألوان فاتحة لتوفير الحبر ووضوح القراءة */
   .dark {
     --background: 0 0% 100%;
-    --foreground: 170 40% 10%;
+    --foreground: 245 35% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 170 40% 10%;
+    --card-foreground: 245 35% 11%;
     --muted: 165 18% 95%;
     --muted-foreground: 168 10% 35%;
     --border: 165 16% 80%;
     --accent: 165 22% 92%;
+--c-macro: 248 55% 43%;
+--c-liquidity: 199 90% 30%;
+--c-technical: 172 80% 24%;
+--c-structure: 285 65% 43%;
+--c-prediction: 328 70% 42%;
+--c-risk: 38 92% 29%;
+--c-opportunity: 84 75% 25%;
+--c-positive: 142 71% 26%;
+--c-negative: 0 72% 45%;
   }
   .shadow-glow,
   .shadow-glow-red {
@@ -251,3 +260,6 @@
 [data-section="futures"], [data-section="dominance"], [data-section="bitcoin-activity"], [data-section="market"] { --section:var(--c-structure); }
 [data-section="network"], [data-section="spot-technical"], [data-section="trend"], [data-section="levels"], [data-section="technical"] { --section:var(--c-technical); }
 [data-section].reading-index {color:hsl(var(--section,var(--c-macro)));background:hsl(var(--section,var(--c-macro)) / .1)}
+
+@media(max-width:359px){.analysis-scope:first-child{grid-column:auto}}
+.analysis-scope[aria-pressed=true] svg{color:hsl(var(--scope))}
