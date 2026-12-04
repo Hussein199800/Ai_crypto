@@ -102,11 +102,13 @@ async function inspect(theme, viewport) {
         assert.equal(await search.inputValue(),"BTC");
         assert(await search.evaluate(e=>document.activeElement===e));
         const filter=page.getByLabel("التوصية",{exact:true});
-        await filter.selectOption({index:1});
-        const selected=await filter.inputValue();
+        await page.waitForURL(url=>url.searchParams.get("q")==="BTC");
+        const [selected]=await filter.selectOption({index:1});
+        await page.waitForURL(url=>url.searchParams.get("recommendation")===selected);
         await page.setViewportSize({width:844,height:390});
         assert.equal(await filter.inputValue(),selected);
       }
+      await page.setViewportSize({width:390,height:844});
       await page.goto(base+"/tools/");
       await page.getByRole("combobox",{name:/^تصنيف الأدوات/}).selectOption("risk");
       const field=page.getByLabel("رأس المال");
