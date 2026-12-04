@@ -1,3 +1,4 @@
+import { pagesReadings } from "./pages-readings";
 import { z } from "zod";
 import { HttpError } from "@/lib/errors";
 import { REPORT_KINDS, type ArchiveItem, type MarketReport } from "@/lib/market-intelligence/types";
@@ -61,9 +62,9 @@ export async function localIntelligence(method: string, url: URL, body: unknown)
     if (pending) return pending;
     if (ongoing.size) throw new HttpError(429, "هناك تحليل يعمل في المتصفح.");
     if (!rateLimit("browser:intelligence", 3, 60_000).ok) throw new HttpError(429, "انتظر دقيقة قبل إعادة التحليل.");
-    const task = Promise.all([import("@/lib/market-intelligence/engine"), getBrowserProvider()])
-      .then(([{ analyseMarket }, provider]) =>
-        analyseMarket(provider, { kind: request.kind, query: request.query, shariaOnly: false }, { browser: true }))
+    const task = Promise.all([import("@/lib/market-intelligence/engine"), getBrowserProvider(), pagesReadings()])
+      .then(([{ analyseMarket }, provider, published]) =>
+        analyseMarket(provider, { kind: request.kind, query: request.query, shariaOnly: false }, { browser: true, publishedSections: published?.sections, publishedNews: published ? async () => published.news : undefined }))
       .then((report) => {
         const info: ArchiveItem = { id, createdAt: report.createdAt, kind: report.kind, query: report.query, shariaOnly: false, verdict: report.verdict, origin: "browser" };
         const result = { info, report };
