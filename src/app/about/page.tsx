@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BookOpen, Cpu, Database, FileText, Gauge, Lock, ShieldAlert, TriangleAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { CATEGORY_LABELS, CATEGORY_WEIGHTS, SIGNAL_BANDS } from "@/config/scoring";
@@ -134,6 +135,7 @@ export default function AboutPage() {
           <li>التحليل الفني يعتمد على البيانات التاريخية ولا يتنبأ بالأحداث المفاجئة (أخبار، قرارات تنظيمية، اختراقات).</li>
           <li>البيانات المجانية قد تتأخر أو تكون محدودة؛ تُعرض حداثة البيانات ومصدرها دائمًا، وتُخفَّض الثقة عند النقص.</li>
           <li>اختلاف تعريف «إجمالي السوق» بين المزودين يؤدي إلى اختلاف قيم BTC.D وUSDT.D.</li>
+          <li>اختبرنا الإشارات على بيانات سابقة ونشرنا النتيجة كما هي في <Link href="/track-record" prefetch={false} className="text-primary underline">سجل الأداء</Link>.</li>
           <li>لا يُعطي النظام شراء لمجرد أن RSI منخفض، ولا بيعًا لمجرد أنه مرتفع.</li>
           <li>المستويات والأهداف سيناريوهات مشروطة وليست ضمانًا، ولا تُخترع أرقام عند نقص البيانات.</li>
         </ul>
@@ -148,6 +150,7 @@ export default function AboutPage() {
           <li>نخزّن فقط ما يلزم لتشغيل الحساب: الاسم والبريد وتجزئة كلمة المرور (bcrypt) — لا تُخزَّن كلمات المرور مكشوفة.</li>
           <li>المفضلة والتقارير الخاصة والتنبيهات مرتبطة بحسابك ولا يراها غيرك.</li>
           <li>مفضلة الزوار تُحفظ في متصفحهم فقط (Local Storage).</li>
+          <li>صفقات المحفظة تُحفظ في متصفحك فقط ولا تُرسل إلى أي خادم، وكذلك التقارير والتنبيهات في النسخة المنشورة على GitHub Pages.</li>
           <li>لا نبيع البيانات ولا نشاركها مع أطراف ثالثة، ولا تُرسل مفاتيح مزودي البيانات إلى المتصفح.</li>
           <li>تُسجَّل الأخطاء التقنية دون أسرار أو بيانات حساسة.</li>
         </ul>

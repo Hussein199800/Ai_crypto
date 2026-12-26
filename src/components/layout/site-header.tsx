@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Activity, BookOpen, ChartCandlestick, Home, Menu, SlidersHorizontal, Star, X } from "lucide-react";
+import { Activity, BellRing, BookOpen, ChartCandlestick, DatabaseBackup, History, Home, Menu, SlidersHorizontal, Star, Wallet, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -20,6 +20,10 @@ const NAV = [
   { concept: "liquidity", icon: ChartCandlestick, href: "/charts", label: "الرسوم البيانية" },
   { concept: "opportunity", icon: SlidersHorizontal, href: "/tools", label: "الأدوات" },
   { concept: "prediction", icon: Star, href: "/watchlist", label: "المفضلة" },
+  { concept: "macro", icon: Wallet, href: "/portfolio", label: "المحفظة" },
+  { concept: "risk", icon: BellRing, href: "/alerts", label: "التنبيهات" },
+  { concept: "structure", icon: History, href: "/track-record", label: "سجل الأداء" },
+  { concept: "liquidity", icon: DatabaseBackup, href: "/data", label: "البيانات والنسخ" },
 ] as const;
 
 export function SiteHeader() {
@@ -53,7 +57,7 @@ export function SiteHeader() {
       <Logo current={pathname === "/"} onNavigate={() => setOpen(false)} />
       <div className="lg:hidden"><ThemeToggle /></div>
     </div>
-    <nav aria-label="التنقل الرئيسي" className="hidden space-y-1 overflow-y-auto p-3 lg:block">{links}</nav>
+    <nav aria-label="التنقل الرئيسي" className="hidden min-h-0 space-y-1 overflow-y-auto p-3 lg:block">{links}</nav>
     <div className="mt-auto hidden items-center justify-between gap-2 border-t p-3 lg:flex"><ThemeToggle />{!STATIC_MODE && <UserMenu />}</div>
     <dialog ref={dialog} id="mobile-nav" aria-label="القائمة" onCancel={() => setOpen(false)} onClose={() => { setOpen(false); menuButton.current?.focus(); }}
       onClick={(event) => {

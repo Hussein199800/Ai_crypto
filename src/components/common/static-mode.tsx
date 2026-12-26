@@ -14,7 +14,7 @@ export function ServerOnlyNotice({ feature }: { feature: string }) {
       <ServerCog className="h-9 w-9 text-info" aria-hidden />
       <h1 className="text-lg font-bold">{feature} غير متاح في النسخة الثابتة</h1>
       <p className="text-sm leading-relaxed text-muted-foreground">
-        هذه النسخة منشورة على GitHub Pages دون خادم أو قاعدة بيانات، لذلك تعمل التقارير والرسوم والمفضلة محليًا في متصفحك، بينما تتطلب الحسابات والتنبيهات نشر نسخة الخادم الكاملة (مثل Vercel مع PostgreSQL) كما هو موضح في ملف README.
+        هذه النسخة منشورة على GitHub Pages دون خادم أو قاعدة بيانات، لذلك تعمل التقارير والمحفظة والمفضلة والتنبيهات محليًا في متصفحك، بينما تتطلب الحسابات نشر نسخة الخادم الكاملة (مثل Vercel مع PostgreSQL) كما هو موضح في ملف README.
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button asChild>

@@ -1,6 +1,6 @@
 {
   "name": "cryptoscope-ai",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "CryptoScope AI — منصة تحليل العملات الرقمية بذكاء متعدد المؤشرات",
   "scripts": {
@@ -16,7 +16,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
-    "build:pages": "node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build-pages.mjs",
+    "track-record": "tsx scripts/track-record.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

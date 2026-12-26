@@ -1,0 +1,318 @@
+{
+  "generatedAt": "2026-12-26T05:13:40.183Z",
+  "from": "2022-01-03T00:00:00.000Z",
+  "to": "2026-12-14T00:00:00.000Z",
+  "symbols": [
+    "ADA",
+    "ATOM",
+    "AVAX",
+    "BCH",
+    "BNB",
+    "BTC",
+    "DOGE",
+    "DOT",
+    "ETC",
+    "ETH",
+    "FIL",
+    "INJ",
+    "LINK",
+    "LTC",
+    "NEAR",
+    "SOL",
+    "TRX",
+    "UNI",
+    "XRP",
+    "OP",
+    "APT",
+    "ARB",
+    "SUI",
+    "TON"
+  ],
+  "samples": 5718,
+  "windows": {
+    "r7": {
+      "baseline": {
+        "key": "all",
+        "count": 5717,
+        "mean": 0.07,
+        "median": -0.9,
+        "upRate": 45.57,
+        "edge": null,
+        "edgeRange": null
+      },
+      "stances": [
+        {
+          "key": "positive",
+          "count": 172,
+          "mean": 1.96,
+          "median": 0.35,
+          "upRate": 50.58,
+          "edge": 1.89,
+          "edgeRange": [
+            -1.19,
+            4.33
+          ]
+        },
+        {
+          "key": "neutral",
+          "count": 3160,
+          "mean": -0.01,
+          "median": -1.09,
+          "upRate": 44.84,
+          "edge": -0.08,
+          "edgeRange": [
+            -0.95,
+            0.72
+          ]
+        },
+        {
+          "key": "negative",
+          "count": 2385,
+          "mean": 0.04,
+          "median": -0.75,
+          "upRate": 46.16,
+          "edge": -0.03,
+          "edgeRange": [
+            -1.11,
+            1.17
+          ]
+        }
+      ],
+      "bands": [
+        {
+          "key": "0-29",
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "upRate": null,
+          "edge": null,
+          "edgeRange": null
+        },
+        {
+          "key": "30-44",
+          "count": 2420,
+          "mean": 0.18,
+          "median": -0.69,
+          "upRate": 46.36,
+          "edge": 0.11,
+          "edgeRange": [
+            -0.95,
+            1.37
+          ]
+        },
+        {
+          "key": "45-64",
+          "count": 3079,
+          "mean": -0.2,
+          "median": -1.16,
+          "upRate": 44.59,
+          "edge": -0.27,
+          "edgeRange": [
+            -1.17,
+            0.56
+          ]
+        },
+        {
+          "key": "65-79",
+          "count": 218,
+          "mean": 2.62,
+          "median": 0.16,
+          "upRate": 50.46,
+          "edge": 2.55,
+          "edgeRange": [
+            -0.42,
+            5.06
+          ]
+        },
+        {
+          "key": "80-100",
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "upRate": null,
+          "edge": null,
+          "edgeRange": null
+        }
+      ],
+      "years": [
+        {
+          "year": 2022,
+          "count": 990,
+          "baseline": -1.95,
+          "positive": -7.53,
+          "negative": -1.64
+        },
+        {
+          "year": 2023,
+          "count": 1092,
+          "baseline": 2.34,
+          "positive": 3.25,
+          "negative": 1.14
+        },
+        {
+          "year": 2024,
+          "count": 1219,
+          "baseline": 1.73,
+          "positive": 4.33,
+          "negative": 4.36
+        },
+        {
+          "year": 2025,
+          "count": 1241,
+          "baseline": -0.92,
+          "positive": -2.4,
+          "negative": -0.03
+        },
+        {
+          "year": 2026,
+          "count": 1175,
+          "baseline": -1.01,
+          "positive": -0.32,
+          "negative": -1.2
+        }
+      ]
+    },
+    "r30": {
+      "baseline": {
+        "key": "all",
+        "count": 5645,
+        "mean": 0.52,
+        "median": -2.78,
+        "upRate": 44.07,
+        "edge": null,
+        "edgeRange": null
+      },
+      "stances": [
+        {
+          "key": "positive",
+          "count": 172,
+          "mean": 1.32,
+          "median": -4.34,
+          "upRate": 42.44,
+          "edge": 0.8,
+          "edgeRange": [
+            -5.05,
+            6.47
+          ]
+        },
+        {
+          "key": "neutral",
+          "count": 3150,
+          "mean": 0.66,
+          "median": -3.07,
+          "upRate": 43.75,
+          "edge": 0.14,
+          "edgeRange": [
+            -1.99,
+            2.05
+          ]
+        },
+        {
+          "key": "negative",
+          "count": 2323,
+          "mean": 0.27,
+          "median": -2.42,
+          "upRate": 44.64,
+          "edge": -0.25,
+          "edgeRange": [
+            -3.16,
+            2.58
+          ]
+        }
+      ],
+      "bands": [
+        {
+          "key": "0-29",
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "upRate": null,
+          "edge": null,
+          "edgeRange": null
+        },
+        {
+          "key": "30-44",
+          "count": 2356,
+          "mean": 0.64,
+          "median": -1.96,
+          "upRate": 45.08,
+          "edge": 0.12,
+          "edgeRange": [
+            -2.77,
+            2.95
+          ]
+        },
+        {
+          "key": "45-64",
+          "count": 3071,
+          "mean": 0.41,
+          "median": -3.28,
+          "upRate": 43.41,
+          "edge": -0.1,
+          "edgeRange": [
+            -2.28,
+            1.96
+          ]
+        },
+        {
+          "key": "65-79",
+          "count": 218,
+          "mean": 0.69,
+          "median": -4.07,
+          "upRate": 42.66,
+          "edge": 0.17,
+          "edgeRange": [
+            -5.48,
+            5.73
+          ]
+        },
+        {
+          "key": "80-100",
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "upRate": null,
+          "edge": null,
+          "edgeRange": null
+        }
+      ],
+      "years": [
+        {
+          "year": 2022,
+          "count": 990,
+          "baseline": -5.07,
+          "positive": -24.83,
+          "negative": -1.39
+        },
+        {
+          "year": 2023,
+          "count": 1092,
+          "baseline": 8.05,
+          "positive": 6.55,
+          "negative": 4.74
+        },
+        {
+          "year": 2024,
+          "count": 1219,
+          "baseline": 6.64,
+          "positive": 0.18,
+          "negative": 11.1
+        },
+        {
+          "year": 2025,
+          "count": 1241,
+          "baseline": -4.28,
+          "positive": -1.79,
+          "negative": -2.79
+        },
+        {
+          "year": 2026,
+          "count": 1103,
+          "baseline": -3.29,
+          "positive": 4.96,
+          "negative": -4.21
+        }
+      ]
+    }
+  }
+}
