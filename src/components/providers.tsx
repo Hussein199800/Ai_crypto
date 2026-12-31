@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
@@ -8,6 +9,9 @@ import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApiClientError } from "@/lib/client/fetcher";
 import { STATIC_MODE } from "@/lib/static-mode";
+
+// يُحمَّل في النسخة الثابتة فقط، ولا يجلب شيئًا ما لم يُنشئ الزائر تنبيهًا
+const LocalAlertRunner = dynamic(() => import("@/components/alerts/local-alert-runner").then((m) => m.LocalAlertRunner), { ssr: false });
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -33,6 +37,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <QueryClientProvider client={client}>
           <TooltipProvider delayDuration={200}>
             {children}
+            {STATIC_MODE && <LocalAlertRunner />}
             <Toaster richColors position="top-center" dir="rtl" theme="system" toastOptions={{ style: { fontFamily: "inherit" } }} />
           </TooltipProvider>
         </QueryClientProvider>

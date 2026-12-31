@@ -7,7 +7,7 @@ import { chromium } from "playwright-core";
 const root = path.resolve(process.env.VISUAL_SITE || "out");
 const directory = process.env.VISUAL_OUTPUT || "/tmp/cryptoscope-visual";
 await mkdir(directory, { recursive: true });
-const types = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".woff2":"font/woff2", ".webp":"image/webp", ".txt":"text/plain" };
+const types = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".woff2":"font/woff2", ".webp":"image/webp", ".txt":"text/plain", ".json":"application/json", ".svg":"image/svg+xml", ".png":"image/png", ".webmanifest":"application/manifest+json" };
 const server = createServer(async (req,res) => {
   try {
     let file = path.resolve(root, "." + decodeURIComponent(new URL(req.url,"http://localhost").pathname));
@@ -21,7 +21,9 @@ await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ executablePath:process.env.MARKET_CHROMIUM_PATH || "/usr/bin/chromium" });
 const issues = [];
-const pages = ["","intelligence","reports","reports/BTC","reports/BTC/print","charts","tools","watchlist","alerts","login","register","forgot-password","reset-password","verify-email","about","404"];
+// VISUAL_THEMES=light أو dark لتشغيل الوضعين في عمليتين متوازيتين
+const themes = (process.env.VISUAL_THEMES || "light,dark").split(",");
+const pages = ["","intelligence","reports","reports/BTC","reports/BTC/print","charts","tools","watchlist","portfolio","alerts","track-record","data","login","register","forgot-password","reset-password","verify-email","about","404"];
 const sizes = [[320,640],[390,844],[844,390],[768,1024],[1024,768],[1440,900]];
 async function inspect(theme, viewport) {
   const [width,height] = viewport;
@@ -120,10 +122,10 @@ async function inspect(theme, viewport) {
   } finally { await context.close(); }
 }
 try {
-  for(const theme of ["light","dark"]) {
+  for(const theme of themes) {
     for(let start=0;start<sizes.length;start+=3) await Promise.all(sizes.slice(start,start+3).map(size=>inspect(theme,size)));
   }
   await writeFile(path.join(directory,"audit.json"),JSON.stringify(issues,null,2));
-  console.log("Screens audited:",pages.length*sizes.length*2,"Issues:",issues.length);
+  console.log("Screens audited:",pages.length*sizes.length*themes.length,"Issues:",issues.length);
   if(issues.length) process.exitCode=1;
 } finally { await browser.close(); server.close(); }

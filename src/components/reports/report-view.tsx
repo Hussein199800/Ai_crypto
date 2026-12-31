@@ -132,7 +132,10 @@ export function ReportView({ symbol }: { symbol: string }) {
 
   return (
     <div className="space-y-3">
-      {cfg.kind === "CRYPTO" && <div className="no-print flex justify-end">
+      {cfg.kind === "CRYPTO" && <div className="no-print flex flex-wrap justify-between gap-x-6">
+        <Link href="/track-record" prefetch={false} className="text-sm font-medium text-primary hover:underline">
+          ماذا حدث بعد إشارات سابقة كهذه؟
+        </Link>
         <Link href={`/intelligence?${new URLSearchParams({ kind: "asset", symbol })}`} prefetch={false} className="text-sm font-medium text-primary hover:underline">
           حلّل {cfg.display} وفق المعايير الثلاثين
         </Link>

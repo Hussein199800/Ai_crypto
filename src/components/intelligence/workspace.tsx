@@ -144,7 +144,7 @@ export function IntelligenceWorkspace() {
           </div>
         </fieldset>
         <p className="mt-3 text-xs text-muted-foreground">{STATIC_MODE
-          ? "تُحفظ التقارير في هذا المتصفح. تظهر المصادر التي تحتاج خادمًا في قائمة التغطية."
+          ? "قد يستغرق مسح السوق نحو دقيقة. تُحفظ التقارير في هذا المتصفح. تظهر المصادر التي تحتاج خادمًا في قائمة التغطية."
           : "يُنشر التقرير في الأرشيف العام. قد يستغرق مسح السوق بضع دقائق."}</p>
         {analysis.isPending && <p className="sr-only" role="status">جارٍ جلب المصادر وإنشاء التقرير.</p>}
         {analysis.isError && <p className="mt-3 text-sm text-destructive" role="alert">

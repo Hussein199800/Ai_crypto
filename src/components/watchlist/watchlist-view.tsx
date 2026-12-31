@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ExternalLink, Info, Plus, Star, Trash2 } from "lucide-react";
 import { ASSETS, getAssetConfig } from "@/config/assets";
 import { Button } from "@/components/ui/button";
@@ -11,10 +10,10 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChangeBadge } from "@/components/common/change-badge";
-import { EmptyState, ErrorState } from "@/components/common/states";
+import { EmptyState } from "@/components/common/states";
 import { RecommendationBadge } from "@/components/common/signal-badges";
 import { useWatchlist } from "@/hooks/use-watchlist";
-import { apiGet, errorMessage } from "@/lib/client/fetcher";
+import { useQuotes } from "@/hooks/use-quotes";
 import { formatAssetValue, formatRelative } from "@/lib/formatters";
 import type { AssetOverview } from "@/types/market";
 import type { Recommendation } from "@/types/analysis";
@@ -28,19 +27,13 @@ export function WatchlistView() {
   const wl = useWatchlist();
   const [toAdd, setToAdd] = useState("BTC");
   const [sort, setSort] = useState<SortKey>("custom");
-  const key = wl.symbols.join(",");
-  const q = useQuery({
-    queryKey: ["assets", key],
-    queryFn: () => apiGet<{ assets: AssetRow[] }>(`/api/assets?symbols=${encodeURIComponent(key)}`),
-    enabled: wl.symbols.length > 0,
-    refetchInterval: 120_000,
-  });
+  const q = useQuotes<AssetRow>(wl.symbols);
 
   const rows = useMemo(() => {
     const map = new Map((q.data?.assets ?? []).map((a) => [a.symbol, a]));
-    const list = wl.symbols.map((s) => ({ symbol: s, asset: map.get(s) ?? null }));
+    const list = wl.symbols.map((s) => ({ symbol: s, asset: map.get(s) ?? null, quote: q.data?.quotes.get(s) ?? null }));
     if (sort === "name") list.sort((a, b) => a.symbol.localeCompare(b.symbol));
-    if (sort === "change") list.sort((a, b) => (b.asset?.change24h ?? -Infinity) - (a.asset?.change24h ?? -Infinity));
+    if (sort === "change") list.sort((a, b) => (b.quote?.change24h ?? -Infinity) - (a.quote?.change24h ?? -Infinity));
     if (sort === "score") list.sort((a, b) => (b.asset?.analysis?.score ?? -1) - (a.asset?.analysis?.score ?? -1));
     return list;
   }, [q.data, wl.symbols, sort]);
@@ -104,8 +97,6 @@ export function WatchlistView() {
         <Skeleton className="h-64" />
       ) : wl.symbols.length === 0 ? (
         <EmptyState icon={Star} title="المفضلة فارغة" description="أضف عملات لمتابعة أسعارها ودرجات تحليلها." />
-      ) : q.isError ? (
-        <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />
       ) : (
         <Card>
           <Table>
@@ -121,7 +112,7 @@ export function WatchlistView() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map(({ symbol, asset }, idx) => {
+              {rows.map(({ symbol, asset, quote }, idx) => {
                 const cfg = getAssetConfig(symbol);
                 return (
                   <TableRow key={symbol}>
@@ -129,9 +120,9 @@ export function WatchlistView() {
                       <div className="font-semibold">{cfg?.display ?? symbol}</div>
                       <div className="text-xs text-muted-foreground">{cfg?.nameAr}</div>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">{q.isLoading ? <Skeleton className="h-4 w-16" /> : <span className="num">{formatAssetValue(asset?.price, cfg?.kind ?? "CRYPTO")}</span>}</TableCell>
-                    <TableCell>{q.isLoading ? <Skeleton className="h-4 w-12" /> : <ChangeBadge value={asset?.change24h} />}</TableCell>
-                    <TableCell>{q.isLoading ? <Skeleton className="h-4 w-12" /> : <ChangeBadge value={asset?.change7d} />}</TableCell>
+                    <TableCell className="whitespace-nowrap">{q.isLoading ? <Skeleton className="h-4 w-16" /> : <span className="num">{formatAssetValue(quote?.price, cfg?.kind ?? "CRYPTO")}</span>}</TableCell>
+                    <TableCell>{q.isLoading ? <Skeleton className="h-4 w-12" /> : <ChangeBadge value={quote?.change24h} />}</TableCell>
+                    <TableCell>{q.isLoading ? <Skeleton className="h-4 w-12" /> : <ChangeBadge value={quote?.change7d} />}</TableCell>
                     <TableCell>
                       {asset?.analysis ? (
                         <span>
@@ -139,7 +130,7 @@ export function WatchlistView() {
                           <span className="block text-xs text-muted-foreground">{formatRelative(asset.analysis.createdAt)}</span>
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">لا يوجد تقرير</span>
+                        <span className="text-xs text-muted-foreground">{q.isLoading ? "…" : asset ? "لا يوجد تقرير" : "غير متاح"}</span>
                       )}
                     </TableCell>
                     <TableCell>{asset?.analysis ? <RecommendationBadge value={asset.analysis.recommendation} /> : "—"}</TableCell>

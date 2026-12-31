@@ -234,7 +234,10 @@
 .workspace-heading { --area:var(--c-liquidity); border-inline-start:.3rem solid hsl(var(--area)); border-radius:1rem; padding:clamp(1rem,3vw,2rem); background:linear-gradient(115deg,hsl(var(--card)),hsl(var(--area) / .12)); }
 .workspace-heading[data-area="tools"] { --area:var(--c-opportunity); }
 .workspace-heading[data-area="watch"] { --area:var(--c-prediction); }
-.workspace-heading h1 { font-size:clamp(1.6rem,3vw,2.3rem); }
+.workspace-heading[data-area="risk"] { --area:var(--c-risk); }
+.workspace-heading[data-area="macro"] { --area:var(--c-macro); }
+.workspace-heading[data-area="structure"] { --area:var(--c-structure); }
+.workspace-heading h1 { font-size:clamp(1.6rem,3vw,2.3rem); line-height:1.4; }
 .report-decision { margin-block-start:1rem; padding:1.2rem; border-radius:1rem; border-inline-start:.3rem solid hsl(var(--c-macro)); background:hsl(var(--c-macro) / .1); }
 .reading-card { align-self:start; border-inline-start:.3rem solid hsl(var(--section,var(--c-macro))); }
 .reading-message { padding:.9rem; margin-block:.8rem; border-radius:.75rem; background:hsl(var(--section,var(--c-macro)) / .1); }

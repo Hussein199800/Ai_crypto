@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { AlertsView } from "@/components/alerts/alerts-view";
-import { RequireAuth, ServerOnlyNotice } from "@/components/common/static-mode";
+import { RequireAuth } from "@/components/common/static-mode";
 import { STATIC_MODE } from "@/lib/static-mode";
 
 export const metadata: Metadata = { title: "التنبيهات" };
 
-/** صفحة خاصة — محمية بالوسيط على الخادم، ومسارات الـ API تتحقق من الجلسة أيضًا */
+/** على الخادم صفحة خاصة يحميها الوسيط وتتحقق مسارات الـ API من الجلسة. في النسخة الثابتة تنبيهات محلية في المتصفح. */
 export default function AlertsPage() {
-  if (STATIC_MODE) return <ServerOnlyNotice feature="التنبيهات" />;
+  if (STATIC_MODE) return <AlertsView />;
   return (
     <RequireAuth callbackUrl="/alerts">
       <AlertsView />
